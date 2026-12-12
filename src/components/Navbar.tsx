@@ -26,6 +26,9 @@ export default function Navbar() {
           TauraNesu
         </Link>
 
+        {/* Phone only: keeps the main action visible without opening the menu */}
+        <Link href="/sell" className={styles.mobileSell} onClick={closeMenu}>Sell My Car</Link>
+
         <button
           type="button"
           className={styles.menuToggle}
