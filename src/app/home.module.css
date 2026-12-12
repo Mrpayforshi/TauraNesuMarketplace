@@ -826,58 +826,107 @@
   .footerBrand { grid-column: 1 / -1; }
 }
 
+/* Phone: the same design as desktop, tightened to fit. Card sections stay
+   single rows that swipe sideways instead of stacking into tall grids. */
 @media (max-width: 640px) {
   .container { padding: 0 16px; }
 
-  /* Hero */
+  /* Hero: cars stay solid and frame the content from below */
   .hero { min-height: 0; }
   .heroCarLeft, .heroCarRight {
-    height: 45%;
-    opacity: 0.35;
+    height: auto;
+    max-height: 120px;
+    max-width: 50%;
   }
-  .heroContent { padding: 40px 16px; gap: 16px; }
-  .heroHeadline { font-size: clamp(2.1rem, 9vw, 2.8rem); }
+  .heroCarLeft { left: -12px; }
+  .heroCarRight { right: -12px; }
+  .heroContent { width: 100%; padding: 28px 16px 120px; gap: 14px; }
+  .heroHeadline { font-size: clamp(2.3rem, 11vw, 3rem); }
   .heroSearch { max-width: 100%; }
-  .heroSearchInput { padding: 14px 14px 14px 42px; font-size: 0.9rem; }
+  .heroSearchInput { min-width: 0; padding: 14px 8px 14px 42px; font-size: 1rem; }
+  .heroSearchInput::placeholder { font-size: 0.85rem; }
   .heroSearchBtn { padding: 14px 16px; font-size: 0.85rem; }
-  .heroPills { gap: 6px; }
-  .heroPill { font-size: 0.75rem; padding: 5px 12px; }
-
-  /* Paths */
-  .paths { padding: 48px 0 40px; }
-  .pathsHead { margin-bottom: 24px; }
-
-  /* Stats bar */
-  .statsBar {
-    flex-wrap: wrap;
+  .heroPills {
+    align-self: stretch;
+    flex-wrap: nowrap;
     justify-content: flex-start;
-    gap: 16px 0;
-    padding: 20px 16px;
+    overflow-x: auto;
+    overscroll-behavior-y: auto;
+    scrollbar-width: none;
+    margin: 0 -16px;
+    padding: 0 16px;
   }
-  .statItem { padding: 0; flex: 1 1 45%; }
-  .statItem + .statItem { border-left: none; }
+  .heroPill { flex-shrink: 0; white-space: nowrap; font-size: 0.75rem; padding: 5px 12px; }
 
-  /* Budget / listings / body type grids */
-  .budgetSection, .listingsSection, .bodyTypeSection { padding: 40px 0; }
-  .budgetGrid { grid-template-columns: repeat(2, 1fr); gap: 12px; }
-  .listingsGrid { grid-template-columns: repeat(2, 1fr); gap: 12px; }
-  .bodyTypeGrid { grid-template-columns: repeat(2, 1fr); gap: 12px; }
+  /* Three ways in: still one panel, each path a compact row */
+  .paths { padding: 36px 0; }
+  .pathsHead { margin-bottom: 18px; }
+  .path {
+    display: grid;
+    grid-template-columns: 28px 1fr 18px;
+    column-gap: 14px;
+    row-gap: 2px;
+    align-items: center;
+    padding: 16px;
+  }
+  .pathIndex, .pathDesc { display: none; }
+  .pathIcon { grid-column: 1; margin-top: 0; }
+  .pathName { grid-column: 2; margin-top: 0; font-size: 1.05rem; }
+  .pathCta { grid-column: 3; margin: 0; padding: 0; font-size: 0; }
 
-  .sectionHeader { flex-direction: column; align-items: flex-start; gap: 8px; }
+  /* Stats: one line, as on desktop */
+  .statsBar { padding: 18px 8px; }
+  .statItem { flex: 1; flex-direction: column; gap: 4px; padding: 0 6px; text-align: center; }
+  .statNum { font-size: 1.2rem; }
+  .statLabel { font-size: 0.7rem; line-height: 1.35; }
 
-  /* Sell CTA */
-  .sellSection { padding: 32px 0 48px; }
-  .sellBanner { padding: 28px 20px; border-radius: 16px; }
+  /* Card rows: swipe sideways; the part-visible card shows there is more */
+  .budgetSection, .listingsSection, .bodyTypeSection { padding: 36px 0; }
+  .sectionHeading { text-align: left; margin-bottom: 16px; font-size: 0.95rem; }
+  .sectionHeadingLight { font-size: 0.95rem; }
+  .sectionHeader { gap: 8px; margin-bottom: 16px; }
+  .viewAll { font-size: 0.8rem; white-space: nowrap; }
+  .viewAllArrow { flex-shrink: 0; }
+
+  .budgetGrid, .listingsGrid, .bodyTypeGrid {
+    display: flex;
+    gap: 12px;
+    overflow-x: auto;
+    overscroll-behavior-x: contain;
+    overscroll-behavior-y: auto;
+    scroll-snap-type: x mandatory;
+    scroll-padding: 0 16px;
+    scrollbar-width: none;
+    margin-left: -16px;
+    margin-right: -16px;
+    padding: 0 16px;
+  }
+  .budgetGrid > *, .listingsGrid > *, .bodyTypeGrid > * {
+    flex-shrink: 0;
+    scroll-snap-align: start;
+  }
+  .budgetCard { width: 40%; }
+  .listingCard { width: 66%; }
+  .bodyTypeGrid { margin-top: 16px; }
+  .bodyTypeCard { width: 38%; padding: 14px 10px; gap: 8px; }
+  .emptyState { width: 100%; }
+
+  /* Sell CTA: three steps side by side, as on desktop */
+  .sellSection { padding: 24px 0 36px; }
+  .sellBanner { padding: 24px 16px; border-radius: 16px; gap: 22px; }
   .sellTitle { font-size: 1.3rem; }
-  .sellSteps { flex-direction: column; gap: 16px; }
+  .sellSteps { flex-wrap: nowrap; justify-content: space-between; gap: 8px; }
   .sellArrow { display: none; }
-  .sellStep { max-width: none; flex-direction: row; text-align: left; gap: 12px; }
-  .sellStepCircle { flex-shrink: 0; }
+  .sellStep { flex: 1; max-width: none; }
+  .sellStep span { display: none; }
+  .sellStep strong { font-size: 0.75rem; line-height: 1.35; }
+  .sellStepCircle { width: 40px; height: 40px; font-size: 0.95rem; }
 
-  /* Footer */
-  .footer { padding: 40px 0 0; }
-  .footerGrid { grid-template-columns: 1fr; gap: 28px; }
-  .footerBrand { grid-column: auto; }
-  .footerBottom { padding: 16px 0; }
+  /* Footer: two columns */
+  .footer { padding: 36px 0 0; }
+  .footerGrid { grid-template-columns: 1fr 1fr; gap: 28px 20px; }
+  .footerBrand { grid-column: 1 / -1; }
+  .footerPriceGrid { grid-template-columns: 1fr; }
+  .footerBottom { margin-top: 32px; padding: 16px 0; }
   .footerAdminLink { position: static; transform: none; margin-top: 8px; display: inline-flex; }
 }
