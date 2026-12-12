@@ -146,6 +146,8 @@
 }
 .menuToggle:hover { background: rgba(255,255,255,0.08); }
 
+.mobileSell { display: none; }
+
 @media (max-width: 900px) {
   /* Between 768px and 900px things get cramped before the hamburger
      takes over — shrink gaps instead of waiting for the hard break. */
@@ -160,10 +162,25 @@
     height: 56px;
   }
 
+  .inner { column-gap: 10px; }
+
+  .mobileSell {
+    display: block;
+    margin-left: auto;
+    background: var(--blue);
+    color: var(--navy);
+    font-size: 0.8rem;
+    font-weight: 600;
+    padding: 6px 12px;
+    border-radius: 8px;
+    white-space: nowrap;
+  }
+
   .menuToggle {
     display: flex;
     align-items: center;
     justify-content: center;
+    margin-left: 0;
   }
 
   .menuPanel {
