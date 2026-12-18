@@ -1,0 +1,182 @@
+/* ============================================================
+   FILTER SHEET
+   Desktop: invisible wrapper. Phone: bottom sheet + sticky bar.
+   ============================================================ */
+
+.bar,
+.backdrop,
+.head {
+  display: none;
+}
+
+/* On desktop the wrapper must not exist as a box, so the sidebar stays a direct grid item. */
+.host,
+.body {
+  display: contents;
+}
+
+@media (max-width: 768px) {
+  /* ── Sticky "Filters" bar ── */
+  .bar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    position: sticky;
+    top: var(--shell-top, 0px);
+    z-index: 30;
+    margin: 0 -24px;
+    padding: 10px 24px;
+    background: var(--navy);
+    border-bottom: 1px solid rgba(255, 255, 255, 0.06);
+  }
+
+  .filterBtn {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    height: 40px;
+    padding: 0 16px;
+    border-radius: 999px;
+    background: rgba(255, 255, 255, 0.08);
+    border: 1px solid rgba(255, 255, 255, 0.14);
+    color: #fff;
+    font-size: 0.88rem;
+    font-weight: 600;
+    -webkit-tap-highlight-color: transparent;
+    transition: background 0.12s, transform 0.12s;
+  }
+  .filterBtn:active {
+    background: rgba(255, 255, 255, 0.14);
+    transform: scale(0.97);
+  }
+
+  .count {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-width: 20px;
+    height: 20px;
+    padding: 0 6px;
+    border-radius: 10px;
+    background: var(--blue);
+    color: var(--navy);
+    font-size: 0.72rem;
+    font-weight: 700;
+  }
+
+  .total {
+    font-size: 0.82rem;
+    color: rgba(255, 255, 255, 0.5);
+  }
+
+  /* ── Sheet ── */
+  .backdrop {
+    display: block;
+    position: fixed;
+    inset: 0;
+    z-index: 200;
+    background: rgba(2, 6, 23, 0.6);
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 0.25s ease;
+  }
+  .backdrop[data-open='true'] {
+    opacity: 1;
+    pointer-events: auto;
+  }
+
+  .host {
+    display: flex;
+    flex-direction: column;
+    position: fixed;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    z-index: 210;
+    max-height: 88vh;
+    max-height: 88dvh;
+    background: var(--navy);
+    border-radius: 20px 20px 0 0;
+    box-shadow: 0 -12px 40px rgba(0, 0, 0, 0.45);
+    transform: translateY(100%);
+    visibility: hidden;
+    transition: transform 0.3s cubic-bezier(0.32, 0.72, 0, 1), visibility 0s linear 0.3s;
+  }
+  .host[data-open='true'] {
+    transform: none;
+    visibility: visible;
+    transition-delay: 0s;
+  }
+
+  .head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-shrink: 0;
+    position: relative;
+    padding: 18px 8px 6px 20px;
+  }
+  /* grabber */
+  .head::before {
+    content: '';
+    position: absolute;
+    top: 8px;
+    left: 50%;
+    width: 38px;
+    height: 4px;
+    margin-left: -19px;
+    border-radius: 2px;
+    background: rgba(255, 255, 255, 0.2);
+  }
+
+  .headTitle {
+    font-family: 'Syne', sans-serif;
+    font-weight: 700;
+    font-size: 1.05rem;
+    color: #fff;
+  }
+
+  .close {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 44px;
+    height: 44px;
+    border-radius: 12px;
+    background: none;
+    color: rgba(255, 255, 255, 0.7);
+  }
+  .close:active { background: rgba(255, 255, 255, 0.1); }
+
+  .body {
+    display: block;
+    flex: 1;
+    min-height: 0;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    -webkit-overflow-scrolling: touch;
+    padding: 4px 16px calc(12px + env(safe-area-inset-bottom, 0px));
+  }
+
+  /* Keep "Apply Filters" reachable while scrolling the sheet. */
+  .body form > button[type='submit'] {
+    position: sticky;
+    bottom: 0;
+    min-height: 48px;
+    font-size: 1rem;
+    box-shadow: 0 -10px 16px var(--navy-2);
+  }
+}
+
+@media (max-width: 640px) {
+  .bar {
+    margin: 0 -16px;
+    padding: 10px 16px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .host,
+  .backdrop { transition: none !important; }
+}
