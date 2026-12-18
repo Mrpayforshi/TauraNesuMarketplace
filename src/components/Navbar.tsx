@@ -20,7 +20,8 @@ export default function Navbar() {
   }
 
   return (
-    <nav className={styles.nav}>
+    // data-site-nav: on phones the MobileShell hides this bar and shows its own top bar + tab bar.
+    <nav className={styles.nav} data-site-nav="">
       <div className={styles.inner}>
         <Link href="/" className={styles.logo} onClick={closeMenu}>
           TauraNesu
