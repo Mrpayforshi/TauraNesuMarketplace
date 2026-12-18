@@ -1,0 +1,261 @@
+/* ============================================================
+   MOBILE APP SHELL
+   Everything here is phone-only except the progress bar.
+   ============================================================ */
+
+.root {
+  min-height: 100%;
+}
+
+/* Hidden on desktop; the phone media query below turns them on. */
+.topbar,
+.tabbar,
+.backdrop,
+.sheet {
+  display: none;
+}
+
+/* ── Progress bar (all sizes) ── */
+.progress {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 3px;
+  z-index: 300;
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity 0.25s ease;
+}
+.progress[data-visible='true'] { opacity: 1; }
+
+.progressBar {
+  height: 100%;
+  background: var(--blue);
+  box-shadow: 0 0 10px rgba(255, 206, 27, 0.7);
+  transition: width 0.25s linear;
+}
+
+/* ── Screen transitions ── */
+@keyframes enterForward {
+  from { opacity: 0; transform: translate3d(22px, 0, 0); }
+}
+@keyframes enterBack {
+  from { opacity: 0; transform: translate3d(-22px, 0, 0); }
+}
+@media (max-width: 768px) {
+  .root {
+    --shell-top: calc(52px + env(safe-area-inset-top, 0px));
+    --shell-bottom: calc(62px + env(safe-area-inset-bottom, 0px));
+  }
+
+  /* The per-page desktop navbar is replaced by the shell on phones. */
+  .content :global(nav[data-site-nav]) { display: none; }
+
+  /* The big desktop footer is replaced by the More sheet (home only). */
+  .root[data-route='home'] .content :global(footer) { display: none; }
+
+  /* Keep content clear of the tab bar. */
+  .root[data-tabs='on'] .content { padding-bottom: var(--shell-bottom); }
+
+  .enterForward { animation: enterForward 0.24s cubic-bezier(0.22, 0.8, 0.3, 1); }
+  .enterBack    { animation: enterBack 0.22s cubic-bezier(0.22, 0.8, 0.3, 1); }
+
+  /* ── Top bar ── */
+  .topbar {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    position: sticky;
+    top: 0;
+    z-index: 120;
+    height: var(--shell-top);
+    padding: env(safe-area-inset-top, 0px) 8px 0 16px;
+    background: var(--navy);
+    border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+    color: #fff;
+  }
+
+  .logo {
+    font-family: 'Syne', sans-serif;
+    font-weight: 800;
+    font-size: 1.2rem;
+    letter-spacing: -0.02em;
+    margin-right: auto;
+    color: #fff;
+  }
+
+  .iconBtn {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 44px;
+    height: 44px;
+    border-radius: 12px;
+    background: none;
+    color: #fff;
+    -webkit-tap-highlight-color: transparent;
+    transition: background 0.12s;
+  }
+  .iconBtn:active { background: rgba(255, 255, 255, 0.12); }
+
+  .back { margin-left: -10px; }
+
+  .title {
+    font-family: 'Syne', sans-serif;
+    font-weight: 700;
+    font-size: 1.05rem;
+    letter-spacing: -0.01em;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  /* ── Tab bar ── */
+  .tabbar {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    position: fixed;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    z-index: 150;
+    height: var(--shell-bottom);
+    padding-bottom: env(safe-area-inset-bottom, 0px);
+    background: rgba(15, 23, 42, 0.94);
+    -webkit-backdrop-filter: blur(14px);
+    backdrop-filter: blur(14px);
+    border-top: 1px solid rgba(255, 255, 255, 0.08);
+    user-select: none;
+    -webkit-user-select: none;
+  }
+
+  .tab {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 3px;
+    background: none;
+    border: none;
+    font-family: inherit;
+    font-size: 0.68rem;
+    font-weight: 600;
+    color: rgba(255, 255, 255, 0.55);
+    -webkit-tap-highlight-color: transparent;
+    transition: color 0.15s;
+  }
+  .tab[aria-current='page'] { color: var(--blue); }
+
+  .tabIcon {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 46px;
+    height: 28px;
+    border-radius: 14px;
+    transition: transform 0.12s, background 0.15s;
+  }
+  .tab[aria-current='page'] .tabIcon { background: rgba(255, 206, 27, 0.14); }
+  .tab:active .tabIcon { transform: scale(0.88); }
+
+  .tabAccent { color: #fff; }
+  .tabAccent .tabIcon { background: var(--blue); color: var(--navy); }
+
+  /* ── Bottom sheet (More) ── */
+  .backdrop {
+    display: block;
+    position: fixed;
+    inset: 0;
+    z-index: 200;
+    background: rgba(2, 6, 23, 0.6);
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 0.25s ease;
+  }
+  .backdrop[data-open='true'] { opacity: 1; pointer-events: auto; }
+
+  .sheet {
+    display: block;
+    position: fixed;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    z-index: 210;
+    max-height: 85vh;
+    max-height: 85dvh;
+    overflow-y: auto;
+    padding: 8px 16px calc(16px + env(safe-area-inset-bottom, 0px));
+    background: var(--navy-2);
+    color: #fff;
+    border-radius: 20px 20px 0 0;
+    box-shadow: 0 -12px 40px rgba(0, 0, 0, 0.4);
+    transform: translateY(100%);
+    visibility: hidden;
+    transition: transform 0.3s cubic-bezier(0.32, 0.72, 0, 1), visibility 0s linear 0.3s;
+  }
+  .sheet[data-open='true'] {
+    transform: none;
+    visibility: visible;
+    transition-delay: 0s;
+  }
+
+  .grabber {
+    width: 38px;
+    height: 4px;
+    border-radius: 2px;
+    background: rgba(255, 255, 255, 0.2);
+    margin: 4px auto 12px;
+  }
+
+  .sheetList { list-style: none; }
+
+  .row {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    min-height: 52px;
+    padding: 0 4px;
+    font-size: 1rem;
+    font-weight: 500;
+    color: #fff;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.06);
+    -webkit-tap-highlight-color: transparent;
+  }
+  .row:active { background: rgba(255, 255, 255, 0.05); }
+  .sheetList li:last-child .row { border-bottom: none; }
+
+  .rowIcon { display: flex; color: rgba(255, 255, 255, 0.55); }
+  .rowChevron { display: flex; margin-left: auto; color: rgba(255, 255, 255, 0.3); }
+
+  .installBtn {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    width: 100%;
+    height: 48px;
+    margin-top: 12px;
+    border-radius: 12px;
+    background: var(--blue);
+    color: var(--navy);
+    font-size: 0.95rem;
+    font-weight: 700;
+  }
+
+  .installHint {
+    margin-top: 12px;
+    padding: 12px 14px;
+    border-radius: 12px;
+    background: rgba(255, 255, 255, 0.05);
+    color: rgba(255, 255, 255, 0.65);
+    font-size: 0.85rem;
+    line-height: 1.5;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .enterForward,
+  .enterBack { animation: none !important; }
+  .sheet, .backdrop, .progressBar { transition: none !important; }
+}
