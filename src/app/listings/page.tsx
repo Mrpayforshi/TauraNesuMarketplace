@@ -1,6 +1,8 @@
-import Link from 'next/link';
+ import Link from 'next/link';
 import { createServerClient } from '@/lib/supabase';
 import Navbar from '@/components/Navbar';
+import SoftForm from '@/components/SoftForm';
+import FilterSheet from '@/components/FilterSheet';
 import styles from './listings.module.css';
 
 export const dynamic = 'force-dynamic';
@@ -76,6 +78,9 @@ export default async function ListingsPage({ searchParams }: { searchParams: Sea
     searchParams.trade_in === 'true' && { label: 'Trade-in accepted', key: 'trade_in' },
   ].filter(Boolean) as { label: string; key: string }[];
 
+  // The search text lives in the top search bar, so it isn't counted on the Filters button.
+  const sheetFilterCount = activeFilters.filter(f => f.key !== 'q').length;
+
   const removeFilter = (key: string) => {
     const overrides: Record<string, string> = { page: '1' };
     if (key === 'price') { overrides.min_price = ''; overrides.max_price = ''; }
@@ -97,7 +102,7 @@ export default async function ListingsPage({ searchParams }: { searchParams: Sea
                 <h1 className={styles.pageTitle}>Browse Cars</h1>
                 <p className={styles.resultCount}>{total.toLocaleString()} car{total !== 1 ? 's' : ''} available</p>
               </div>
-              <form className={styles.searchBar} action="/listings" method="GET">
+              <SoftForm className={styles.searchBar} action="/listings">
                 {/* Preserve other filters when searching */}
                 {searchParams.make && <input type="hidden" name="make" value={searchParams.make} />}
                 {searchParams.body_type && <input type="hidden" name="body_type" value={searchParams.body_type} />}
@@ -119,7 +124,7 @@ export default async function ListingsPage({ searchParams }: { searchParams: Sea
                   className={styles.searchInput}
                 />
                 <button type="submit" className={styles.searchBtn}>Search</button>
-              </form>
+              </SoftForm>
             </div>
           </div>
         </div>
@@ -127,87 +132,89 @@ export default async function ListingsPage({ searchParams }: { searchParams: Sea
         <div className={styles.container}>
           <div className={styles.layout}>
 
-            {/* ── SIDEBAR FILTERS ── */}
-            <aside className={styles.sidebar}>
-              <div className={styles.sidebarCard}>
-                <div className={styles.sidebarHeader}>
-                  <h2 className={styles.sidebarTitle}>Filters</h2>
-                  <Link href="/listings" className={styles.clearAll}>Clear all</Link>
+            {/* ── SIDEBAR FILTERS (a bottom sheet on phones) ── */}
+            <FilterSheet activeCount={sheetFilterCount} total={total}>
+              <aside className={styles.sidebar}>
+                <div className={styles.sidebarCard}>
+                  <div className={styles.sidebarHeader}>
+                    <h2 className={styles.sidebarTitle}>Filters</h2>
+                    <Link href="/listings" className={styles.clearAll}>Clear all</Link>
+                  </div>
+
+                  <SoftForm action="/listings">
+                    {searchParams.q && <input type="hidden" name="q" value={searchParams.q} />}
+
+                    {/* Make */}
+                    <div className={styles.filterGroup}>
+                      <label className={styles.filterLabel}>Make</label>
+                      <select name="make" className={styles.filterSelect} defaultValue={searchParams.make || ''}>
+                        <option value="">All Makes</option>
+                        {MAKES.map(m => <option key={m} value={m}>{m}</option>)}
+                      </select>
+                    </div>
+
+                    {/* Body Type */}
+                    <div className={styles.filterGroup}>
+                      <label className={styles.filterLabel}>Body Type</label>
+                      <div className={styles.bodyTypeGrid}>
+                        {BODY_TYPES.map(bt => (
+                          <label key={bt} className={`${styles.bodyChip} ${(searchParams.body_type?.toLowerCase() === bt.toLowerCase()) ? styles.bodyChipActive : ''}`}>
+                            <input type="radio" name="body_type" value={bt} defaultChecked={searchParams.body_type?.toLowerCase() === bt.toLowerCase()} className={styles.srOnly} />
+                            {bt}
+                          </label>
+                        ))}
+                      </div>
+                    </div>
+
+                    {/* Price Range */}
+                    <div className={styles.filterGroup}>
+                      <label className={styles.filterLabel}>Price (USD)</label>
+                      <div className={styles.rangeRow}>
+                        <input type="number" name="min_price" placeholder="Min" defaultValue={searchParams.min_price || ''} className={styles.rangeInput} min="0" />
+                        <span className={styles.rangeSep}>–</span>
+                        <input type="number" name="max_price" placeholder="Max" defaultValue={searchParams.max_price || ''} className={styles.rangeInput} min="0" />
+                      </div>
+                    </div>
+
+                    {/* Year Range */}
+                    <div className={styles.filterGroup}>
+                      <label className={styles.filterLabel}>Year</label>
+                      <div className={styles.rangeRow}>
+                        <select name="min_year" className={styles.rangeSelect} defaultValue={searchParams.min_year || ''}>
+                          <option value="">From</option>
+                          {YEARS.map(y => <option key={y} value={y}>{y}</option>)}
+                        </select>
+                        <span className={styles.rangeSep}>–</span>
+                        <select name="max_year" className={styles.rangeSelect} defaultValue={searchParams.max_year || ''}>
+                          <option value="">To</option>
+                          {YEARS.map(y => <option key={y} value={y}>{y}</option>)}
+                        </select>
+                      </div>
+                    </div>
+
+                    {/* Trade-in */}
+                    <div className={styles.filterGroup}>
+                      <label className={styles.filterLabel}>Trade-In</label>
+                      <label className={`${styles.bodyChip} ${searchParams.trade_in === 'true' ? styles.bodyChipActive : ''}`}>
+                        <input
+                          type="checkbox"
+                          name="trade_in"
+                          value="true"
+                          defaultChecked={searchParams.trade_in === 'true'}
+                          className={styles.srOnly}
+                        />
+                        Trade-in accepted
+                      </label>
+                    </div>
+
+                    <button type="submit" className={styles.applyBtn}>Apply Filters</button>
+                  </SoftForm>
                 </div>
-
-                <form action="/listings" method="GET">
-                  {searchParams.q && <input type="hidden" name="q" value={searchParams.q} />}
-
-                  {/* Make */}
-                  <div className={styles.filterGroup}>
-                    <label className={styles.filterLabel}>Make</label>
-                    <select name="make" className={styles.filterSelect} defaultValue={searchParams.make || ''}>
-                      <option value="">All Makes</option>
-                      {MAKES.map(m => <option key={m} value={m}>{m}</option>)}
-                    </select>
-                  </div>
-
-                  {/* Body Type */}
-                  <div className={styles.filterGroup}>
-                    <label className={styles.filterLabel}>Body Type</label>
-                    <div className={styles.bodyTypeGrid}>
-                      {BODY_TYPES.map(bt => (
-                        <label key={bt} className={`${styles.bodyChip} ${(searchParams.body_type?.toLowerCase() === bt.toLowerCase()) ? styles.bodyChipActive : ''}`}>
-                          <input type="radio" name="body_type" value={bt} defaultChecked={searchParams.body_type?.toLowerCase() === bt.toLowerCase()} className={styles.srOnly} />
-                          {bt}
-                        </label>
-                      ))}
-                    </div>
-                  </div>
-
-                  {/* Price Range */}
-                  <div className={styles.filterGroup}>
-                    <label className={styles.filterLabel}>Price (USD)</label>
-                    <div className={styles.rangeRow}>
-                      <input type="number" name="min_price" placeholder="Min" defaultValue={searchParams.min_price || ''} className={styles.rangeInput} min="0" />
-                      <span className={styles.rangeSep}>–</span>
-                      <input type="number" name="max_price" placeholder="Max" defaultValue={searchParams.max_price || ''} className={styles.rangeInput} min="0" />
-                    </div>
-                  </div>
-
-                  {/* Year Range */}
-                  <div className={styles.filterGroup}>
-                    <label className={styles.filterLabel}>Year</label>
-                    <div className={styles.rangeRow}>
-                      <select name="min_year" className={styles.rangeSelect} defaultValue={searchParams.min_year || ''}>
-                        <option value="">From</option>
-                        {YEARS.map(y => <option key={y} value={y}>{y}</option>)}
-                      </select>
-                      <span className={styles.rangeSep}>–</span>
-                      <select name="max_year" className={styles.rangeSelect} defaultValue={searchParams.max_year || ''}>
-                        <option value="">To</option>
-                        {YEARS.map(y => <option key={y} value={y}>{y}</option>)}
-                      </select>
-                    </div>
-                  </div>
-
-                  {/* Trade-in */}
-                  <div className={styles.filterGroup}>
-                    <label className={styles.filterLabel}>Trade-In</label>
-                    <label className={`${styles.bodyChip} ${searchParams.trade_in === 'true' ? styles.bodyChipActive : ''}`}>
-                      <input
-                        type="checkbox"
-                        name="trade_in"
-                        value="true"
-                        defaultChecked={searchParams.trade_in === 'true'}
-                        className={styles.srOnly}
-                      />
-                      Trade-in accepted
-                    </label>
-                  </div>
-
-                  <button type="submit" className={styles.applyBtn}>Apply Filters</button>
-                </form>
-              </div>
-            </aside>
+              </aside>
+            </FilterSheet>
 
             {/* ── RESULTS ── */}
-            <section className={styles.results}>
+            <section className={styles.results} data-results="">
 
               {/* Active filter chips */}
               {activeFilters.length > 0 && (
