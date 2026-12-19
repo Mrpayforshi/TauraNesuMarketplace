@@ -25,7 +25,7 @@
   letter-spacing: -0.02em;
 }
 
-/* Wrapper for links + search + actions. Flex on all sizes by default;
+/* Wrapper for links + actions. Flex on all sizes by default;
    the mobile media query below turns it into a collapsible column. */
 .menuPanel {
   display: flex;
@@ -52,48 +52,64 @@
 }
 .navLink:hover { color: #fff; background: rgba(255,255,255,0.07); }
 
-.navLinkAccent {
-  color: #6ee7b7;
-  font-size: 0.9rem;
-  font-weight: 500;
-  padding: 6px 12px;
-  border-radius: 6px;
-  transition: color 0.15s, background 0.15s;
-}
-.navLinkAccent:hover { color: #fff; background: rgba(255,255,255,0.07); }
-
-.searchForm {
-  flex: 1;
-  max-width: 380px;
-  position: relative;
+/* ── Search: a magnifier that expands into a field, inline ──
+   The actions group is right-aligned, so when the field opens it grows to the left. */
+.search {
   display: flex;
   align-items: center;
-  min-width: 0;
+  flex-shrink: 0;
 }
 
-.searchIcon {
-  position: absolute;
-  left: 12px;
-  color: rgba(255,255,255,0.4);
+.searchForm {
   display: flex;
+  align-items: center;
+  width: 36px;
+  height: 36px;
+  overflow: hidden;
+  border: 1px solid transparent;
+  border-radius: 8px;
+  background: transparent;
+  transition: width 0.22s ease, background 0.15s, border-color 0.15s;
 }
+
+.searchFormOpen {
+  width: 260px;
+  background: rgba(255,255,255,0.08);
+  border-color: rgba(255,255,255,0.18);
+}
+.searchFormOpen:focus-within { border-color: var(--blue); }
 
 .searchInput {
-  width: 100%;
-  background: rgba(255,255,255,0.08);
-  border: 1px solid rgba(255,255,255,0.12);
-  border-radius: 8px;
-  color: #fff;
-  padding: 9px 12px 9px 38px;
-  font-size: 0.875rem;
+  flex: 1;
+  min-width: 0;
+  height: 100%;
+  background: transparent;
+  border: none;
   outline: none;
-  transition: border-color 0.15s, background 0.15s;
+  color: #fff;
+  padding: 0 0 0 12px;
+  font-size: 0.875rem;
+  opacity: 0;
+  transition: opacity 0.15s;
 }
-.searchInput::placeholder { color: rgba(255,255,255,0.35); }
-.searchInput:focus {
-  border-color: var(--blue);
-  background: rgba(255,255,255,0.1);
+.searchInput::placeholder { color: rgba(255,255,255,0.4); }
+.searchFormOpen .searchInput { opacity: 1; }
+
+.searchBtn {
+  flex-shrink: 0;
+  width: 34px;
+  height: 34px;
+  margin-left: auto;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: transparent;
+  color: rgba(255,255,255,0.8);
+  border-radius: 8px;
+  transition: color 0.15s, background 0.15s;
 }
+.searchBtn:hover { color: #fff; background: rgba(255,255,255,0.08); }
+.searchBtn:focus-visible { outline: 2px solid var(--blue); outline-offset: -2px; }
 
 .actions {
   display: flex;
@@ -152,7 +168,7 @@
   /* Between 768px and 900px things get cramped before the hamburger
      takes over — shrink gaps instead of waiting for the hard break. */
   .menuPanel { gap: 12px; }
-  .searchForm { max-width: 220px; }
+  .searchFormOpen { width: 200px; }
 }
 
 @media (max-width: 768px) {
@@ -203,15 +219,13 @@
     gap: 2px;
   }
 
-  .navLink, .navLinkAccent {
+  .navLink {
     padding: 10px 8px;
     font-size: 1rem;
   }
 
-  .searchForm {
-    max-width: none;
-    width: 100%;
-  }
+  /* Phones search from the app shell's own search icon, so the inline field is not needed here */
+  .search { display: none; }
 
   .actions {
     flex-direction: column;
@@ -229,4 +243,8 @@
     text-align: center;
     padding: 12px 16px;
   }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .searchForm, .searchInput { transition: none; }
 }
