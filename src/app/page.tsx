@@ -1,9 +1,12 @@
-import Link from 'next/link';
+   import Link from 'next/link';
 import { createServerClient, createAdminClient } from '@/lib/supabase';
 import Navbar from '@/components/Navbar';
 import HeroSearch from '@/components/HeroSearch';
 import HelpCard from '@/components/HelpCard';
 import FaqSection from '@/components/FaqSection';
+import CompareShowcase from '@/components/CompareShowcase';
+import ManufacturerGrid from '@/components/ManufacturerGrid';
+import { getCompareData } from '@/lib/catalogue';
 import {
   IconKey,
   IconBanknote,
@@ -108,7 +111,7 @@ async function getLatestListings() {
 }
 
 export default async function HomePage() {
-  const [listings, stats] = await Promise.all([getLatestListings(), getSiteStats()]);
+  const [listings, stats, compare] = await Promise.all([getLatestListings(), getSiteStats(), getCompareData()]);
 
   return (
     <>
@@ -233,6 +236,9 @@ export default async function HomePage() {
           </div>
         </div>
 
+        {/* ── WHY COMPARE ── */}
+        <CompareShowcase models={compare.models} />
+
         {/* ── BROWSE BY BUDGET ── */}
         <section className={styles.budgetSection}>
           <div className={styles.container}>
@@ -345,6 +351,9 @@ export default async function HomePage() {
             </div>
           </div>
         </section>
+
+        {/* ── BROWSE BY MANUFACTURER ── */}
+        <ManufacturerGrid makes={compare.makes} />
 
         {/* ── SELL CTA ── */}
         <section className={styles.sellSection} id="how-it-works">
