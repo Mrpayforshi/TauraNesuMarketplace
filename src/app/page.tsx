@@ -1,6 +1,9 @@
-   import Link from 'next/link';
+import Link from 'next/link';
 import { createServerClient, createAdminClient } from '@/lib/supabase';
 import Navbar from '@/components/Navbar';
+import HeroSearch from '@/components/HeroSearch';
+import HelpCard from '@/components/HelpCard';
+import FaqSection from '@/components/FaqSection';
 import {
   IconKey,
   IconBanknote,
@@ -140,20 +143,11 @@ export default async function HomePage() {
             </h1>
             <p className={styles.heroSub}>Browse verified dealers. Sell your car fast.</p>
 
-            <form className={styles.heroSearch} action="/listings" method="GET">
-              <span className={styles.heroSearchIcon}>
-                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
-                  <circle cx="11" cy="11" r="8" /><path d="m21 21-4.35-4.35" />
-                </svg>
-              </span>
-              <input
-                name="q"
-                type="text"
-                placeholder="Search by make, model or keyword..."
-                className={styles.heroSearchInput}
-              />
-              <button type="submit" className={styles.heroSearchBtn}>Search</button>
-            </form>
+            {/* Search bar with the typing placeholder */}
+            <HeroSearch />
+
+            {/* "or" divider + "Let TauraNesu help you find a car" card and its request form */}
+            <HelpCard />
 
             <div className={styles.heroPills}>
               {[
@@ -387,6 +381,9 @@ export default async function HomePage() {
           </div>
         </section>
 
+        {/* ── FAQ ── */}
+        <FaqSection />
+
         {/* ── FOOTER ── */}
         <footer className={styles.footer}>
           <div className={styles.container}>
@@ -448,6 +445,7 @@ export default async function HomePage() {
               <div className={styles.footerCol}>
                 <h4 className={styles.footerColHeading}>COMPANY</h4>
                 <Link href="/#how-it-works" className={styles.footerLink}>How It Works</Link>
+                <Link href="/#faq" className={styles.footerLink}>FAQ</Link>
                 <Link href="/sell" className={styles.footerLink}>Sell Your Car</Link>
                 <Link href="/contact" className={styles.footerLink}>Contact</Link>
                 <Link href="/login" className={styles.footerLink}>Sign In</Link>
