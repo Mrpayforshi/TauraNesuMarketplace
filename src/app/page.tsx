@@ -1,4 +1,4 @@
- import Link from 'next/link';
+import Link from 'next/link';
 import { createServerClient, createAdminClient } from '@/lib/supabase';
 import Navbar from '@/components/Navbar';
 import HeroSearch from '@/components/HeroSearch';
@@ -232,12 +232,7 @@ export default async function HomePage() {
                           <img src={firstImg} alt={`${listing.make} ${listing.model} ${listing.year}`} className={styles.listingImg} />
                         ) : (
                           <div className={styles.listingImgPlaceholder}>
-                            <svg width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="rgba(255,255,255,0.2)" strokeWidth="1.5">
-                              <rect x="1" y="3" width="15" height="13" rx="2" />
-                              <path d="M16 8h4l3 3v5h-7V8z" />
-                              <circle cx="5.5" cy="18.5" r="2.5" />
-                              <circle cx="18.5" cy="18.5" r="2.5" />
-                            </svg>
+                            <IconCar size={44} style={{ color: 'rgba(255,255,255,0.2)' }} />
                           </div>
                         )}
                       </Link>
@@ -339,7 +334,9 @@ export default async function HomePage() {
           <div className={styles.container}>
             <div className={styles.footerGrid}>
               <div className={styles.footerBrand}>
-                <span className={styles.footerLogo}>TauraNesu</span>
+                <Link href="/" className={styles.footerLogo} aria-label="TauraNesu home">
+                  <img src="/brand/tauranesu-logo.svg" alt="TauraNesu" style={{ height: 36, width: 'auto', display: 'block' }} />
+                </Link>
                 <p className={styles.footerTagline}>Zimbabwe&apos;s trusted car marketplace.</p>
                 <div className={styles.footerSocials}>
                   <a href="#" aria-label="Facebook" className={styles.socialIcon}>
@@ -429,3 +426,5 @@ export default async function HomePage() {
     </>
   );
 }
+
+successfully downloaded text file (SHA: 3f437fe56f6ce8196e40969a6a28c4cb3e1c5de4)
