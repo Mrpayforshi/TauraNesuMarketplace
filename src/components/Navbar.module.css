@@ -79,21 +79,24 @@
 }
 .searchFormOpen:focus-within { border-color: var(--blue); }
 
+/* Closed: the field takes no room at all, so the magnifier sits fully inside the 36px box.
+   (The 12px left padding used to live here and pushed the icon 12px right, clipping it.) */
 .searchInput {
   flex: 1;
   min-width: 0;
+  width: 0;
   height: 100%;
   background: transparent;
   border: none;
   outline: none;
   color: #fff;
-  padding: 0 0 0 12px;
+  padding: 0;
   font-size: 0.875rem;
   opacity: 0;
   transition: opacity 0.15s;
 }
 .searchInput::placeholder { color: rgba(255,255,255,0.4); }
-.searchFormOpen .searchInput { opacity: 1; }
+.searchFormOpen .searchInput { opacity: 1; padding-left: 12px; }
 
 .searchBtn {
   flex-shrink: 0;
