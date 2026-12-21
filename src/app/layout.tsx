@@ -13,7 +13,10 @@ export const metadata: Metadata = {
     statusBarStyle: 'black-translucent',
   },
   icons: {
-    icon: [{ url: '/pwa-icon?size=64', sizes: '64x64', type: 'image/png' }],
+    icon: [
+      { url: '/brand/tauranesu-icon.svg', type: 'image/svg+xml' },
+      { url: '/pwa-icon?size=64', sizes: '64x64', type: 'image/png' },
+    ],
     apple: [{ url: '/pwa-icon?size=180', sizes: '180x180', type: 'image/png' }],
   },
 }
