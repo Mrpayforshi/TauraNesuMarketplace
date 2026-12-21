@@ -64,8 +64,8 @@ export default function Navbar() {
     // data-site-nav: on phones the MobileShell hides this bar and shows its own top bar + tab bar.
     <nav className={styles.nav} data-site-nav="">
       <div className={styles.inner}>
-        <Link href="/" className={styles.logo} onClick={closeMenu}>
-          TauraNesu
+        <Link href="/" className={styles.logo} onClick={closeMenu} aria-label="TauraNesu home">
+          <img src="/brand/tauranesu-logo.svg" alt="TauraNesu" style={{ height: 30, width: 'auto', display: 'block' }} />
         </Link>
 
         {/* Phone only: keeps the main action visible without opening the menu */}
@@ -135,3 +135,5 @@ export default function Navbar() {
     </nav>
   );
 }
+
+successfully downloaded text file (SHA: 091272c67501c7e0995fca38c2522ab7fc9a9bb3)
