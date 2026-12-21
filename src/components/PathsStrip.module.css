@@ -1,0 +1,122 @@
+/* "One marketplace. Three ways in." — compact strip.
+   One bordered bar split by hairlines. Brand yellow is the only accent. */
+
+.section {
+  background: var(--navy);
+  padding: 36px 0 32px;
+}
+
+.container {
+  max-width: 1280px;
+  margin: 0 auto;
+  padding: 0 24px;
+}
+
+.title {
+  font-family: 'Syne', sans-serif;
+  font-weight: 700;
+  font-size: 0.8rem;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: rgba(255,255,255,0.45);
+  margin-bottom: 14px;
+}
+
+.grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  border: 1px solid rgba(255,255,255,0.1);
+  border-radius: 14px;
+  overflow: hidden;
+  background: rgba(255,255,255,0.02);
+}
+
+.path {
+  position: relative;
+  display: grid;
+  grid-template-columns: auto 1fr auto;
+  align-items: center;
+  column-gap: 16px;
+  padding: 20px 24px;
+  color: #fff;
+  transition: background 0.2s ease;
+}
+
+.path + .path { border-left: 1px solid rgba(255,255,255,0.1); }
+
+/* Accent rule along the top: always on for the primary path, grows in on hover for the rest */
+.path::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 2px;
+  background: var(--blue);
+  transform: scaleX(0);
+  transform-origin: left;
+  transition: transform 0.3s cubic-bezier(0.22, 1, 0.36, 1);
+}
+.pathPrimary::before { transform: scaleX(1); }
+.path:hover::before,
+.path:focus-visible::before { transform: scaleX(1); }
+
+.path:hover,
+.path:focus-visible { background: rgba(255,255,255,0.045); }
+.path:focus-visible { outline: 2px solid var(--blue); outline-offset: -2px; }
+
+.icon {
+  color: rgba(255,255,255,0.7);
+  transition: color 0.2s ease;
+}
+.path:hover .icon,
+.path:focus-visible .icon,
+.pathPrimary .icon { color: var(--blue); }
+
+.text {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+
+.name {
+  font-family: 'Syne', sans-serif;
+  font-weight: 700;
+  font-size: 1.05rem;
+  letter-spacing: -0.01em;
+}
+
+.desc {
+  color: rgba(255,255,255,0.55);
+  font-size: 0.85rem;
+  line-height: 1.4;
+}
+
+.arrow {
+  color: rgba(255,255,255,0.45);
+  transition: transform 0.2s ease, color 0.2s ease;
+}
+.path:hover .arrow,
+.path:focus-visible .arrow { transform: translateX(4px); color: #fff; }
+
+/* Tablet: three rows stacked, still one panel */
+@media (max-width: 900px) {
+  .grid { grid-template-columns: 1fr; }
+  .path + .path { border-left: none; border-top: 1px solid rgba(255,255,255,0.1); }
+  .path { padding: 16px 20px; }
+}
+
+/* Phone: title and arrow only, like a list row */
+@media (max-width: 640px) {
+  .section { padding: 28px 0 24px; }
+  .container { padding: 0 16px; }
+  .title { margin-bottom: 12px; }
+  .path { padding: 14px 16px; column-gap: 14px; }
+  .desc { display: none; }
+  .name { font-size: 1rem; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .path, .path::before, .icon, .arrow { transition: none; }
+}
