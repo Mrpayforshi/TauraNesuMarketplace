@@ -1,4 +1,4 @@
-   import Link from 'next/link';
+ import Link from 'next/link';
 import { createServerClient, createAdminClient } from '@/lib/supabase';
 import Navbar from '@/components/Navbar';
 import HeroSearch from '@/components/HeroSearch';
@@ -6,11 +6,9 @@ import HelpCard from '@/components/HelpCard';
 import FaqSection from '@/components/FaqSection';
 import CompareShowcase from '@/components/CompareShowcase';
 import ManufacturerGrid from '@/components/ManufacturerGrid';
+import PathsStrip from '@/components/PathsStrip';
 import { getCompareData } from '@/lib/catalogue';
 import {
-  IconKey,
-  IconBanknote,
-  IconStorefront,
   IconShieldCheck,
   IconCar,
   IconCircleCheck,
@@ -21,39 +19,6 @@ import styles from './home.module.css';
 export const dynamic = 'force-dynamic';
 
 const PRICE_STEPS = [5, 10, 20, 30, 40, 50, 60, 70, 80, 90, 100];
-
-const PATHS = [
-  {
-    key: 'buy',
-    index: '01',
-    title: 'Buy a car',
-    desc: 'Compare stock from verified dealers and get in touch with them directly.',
-    cta: 'Browse cars',
-    href: '/listings',
-    Icon: IconKey,
-    primary: false,
-  },
-  {
-    key: 'sell',
-    index: '02',
-    title: 'Sell your car',
-    desc: 'Submit your car once. Verified dealers review it and come to you with offers.',
-    cta: 'Sell my car',
-    href: '/sell',
-    Icon: IconBanknote,
-    primary: true,
-  },
-  {
-    key: 'dealer',
-    index: '03',
-    title: 'List as a dealer',
-    desc: 'List your stock for free and receive vetted seller leads.',
-    cta: 'Open dealer portal',
-    href: '/login?portal=dealer',
-    Icon: IconStorefront,
-    primary: false,
-  },
-];
 
 /**
  * Real marketplace numbers for the stats bar.
@@ -176,32 +141,8 @@ export default async function HomePage() {
           </div>
         </section>
 
-        {/* ── CHOOSE YOUR PATH ── */}
-        <section className={styles.paths} aria-labelledby="paths-heading">
-          <div className={styles.container}>
-            <div className={styles.pathsHead}>
-              <h2 id="paths-heading" className={styles.pathsTitle}>One marketplace. Three ways in.</h2>
-            </div>
-            <div className={styles.pathsGrid}>
-              {PATHS.map(({ key, index, title, desc, cta, href, Icon, primary }) => (
-                <Link
-                  key={key}
-                  href={href}
-                  className={`${styles.path} ${primary ? styles.pathPrimary : ''}`}
-                >
-                  <span className={styles.pathIndex} aria-hidden="true">{index}</span>
-                  <Icon size={28} className={styles.pathIcon} />
-                  <h3 className={styles.pathName}>{title}</h3>
-                  <p className={styles.pathDesc}>{desc}</p>
-                  <span className={styles.pathCta}>
-                    {cta}
-                    <IconArrowRight size={16} className={styles.pathArrow} />
-                  </span>
-                </Link>
-              ))}
-            </div>
-          </div>
-        </section>
+        {/* ── CHOOSE YOUR PATH (compact strip) ── */}
+        <PathsStrip />
 
         {/* ── LIVE STATS (real counts; items with a zero count are hidden) ── */}
         <div className={styles.statsBar}>
