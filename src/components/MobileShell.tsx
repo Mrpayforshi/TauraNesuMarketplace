@@ -60,6 +60,25 @@ function Glyph({ paths, size = 22 }: { paths: string[]; size?: number }) {
   );
 }
 
+/** Solid (filled) glyphs, same style as the car icon. */
+function SolidGlyph({ d, size = 22 }: { d: string; size?: number }) {
+  return (
+    <svg width={size} height={size} viewBox="0 0 24 24" fill="currentColor" fillRule="evenodd" aria-hidden="true" focusable="false">
+      <path d={d} />
+    </svg>
+  );
+}
+
+const S = {
+  home: 'M12 3.2 2.8 11.1a.9.9 0 0 0 .6 1.6H5V20a1 1 0 0 0 1 1h4v-5.5h4V21h4a1 1 0 0 0 1-1v-7.3h1.6a.9.9 0 0 0 .6-1.6L12 3.2z',
+  plus: 'M10.5 4h3v6.5H20v3h-6.5V20h-3v-6.5H4v-3h6.5z',
+  user: 'M12 3a4.5 4.5 0 1 0 0 9 4.5 4.5 0 0 0 0-9zM4 20.5c0-3.6 3.6-6 8-6s8 2.4 8 6a.5.5 0 0 1-.5.5h-15a.5.5 0 0 1-.5-.5z',
+  store: 'M5.2 3.5h13.6l2.7 6a2.5 2.5 0 0 1-4.5 1.5 2.5 2.5 0 0 1-5 0 2.5 2.5 0 0 1-5 0 2.5 2.5 0 0 1-4.5-1.5zM4.5 14.5h15V21H14v-4h-4v4H4.5z',
+  doc: 'M6.5 2.5H14l5 5V20a1.5 1.5 0 0 1-1.5 1.5h-11A1.5 1.5 0 0 1 5 20V4a1.5 1.5 0 0 1 1.5-1.5zM8 12h8v1.6H8zm0 4h8v1.6H8z',
+  shield: 'M12 2.5 4 5.8v5.7c0 4.6 3.3 8.4 8 10 4.7-1.6 8-5.4 8-10V5.8L12 2.5z',
+  download: 'M10.5 3h3v8h3.4L12 16.8 7.1 11h3.4zM4 18.5h16V21H4z',
+};
+
 const G = {
   home: ['M3 11.5 12 4l9 7.5', 'M5.5 10v9.5h13V10', 'M10 19.5v-5h4v5'],
   plus: ['M12 5v14', 'M5 12h14'],
@@ -288,8 +307,8 @@ export default function MobileShell({ children }: { children: React.ReactNode })
       <header className={styles.topbar}>
         {isRoot ? (
           <>
-            <Link href="/" className={styles.logo}>
-              TauraNesu
+            <Link href="/" className={styles.logo} aria-label="TauraNesu home">
+              <img src="/brand/tauranesu-logo.svg" alt="TauraNesu" style={{ height: 26, width: 'auto', display: 'block' }} />
             </Link>
             {pathname === '/' && (
               <Link href="/listings" className={styles.iconBtn} aria-label="Search cars">
@@ -317,7 +336,7 @@ export default function MobileShell({ children }: { children: React.ReactNode })
         <nav className={styles.tabbar} aria-label="Primary">
           <Link href="/" className={styles.tab} aria-current={pathname === '/' ? 'page' : undefined}>
             <span className={styles.tabIcon}>
-              <Glyph paths={G.home} />
+              <SolidGlyph d={S.home} />
             </span>
             Home
           </Link>
@@ -329,7 +348,7 @@ export default function MobileShell({ children }: { children: React.ReactNode })
           </Link>
           <Link href="/sell" className={`${styles.tab} ${styles.tabAccent}`}>
             <span className={styles.tabIcon}>
-              <Glyph paths={G.plus} />
+              <SolidGlyph d={S.plus} />
             </span>
             Sell
           </Link>
@@ -356,35 +375,35 @@ export default function MobileShell({ children }: { children: React.ReactNode })
         <ul className={styles.sheetList}>
           <li>
             <Link href="/login" className={styles.row} onClick={() => setMoreOpen(false)}>
-              <span className={styles.rowIcon}><Glyph paths={G.user} size={20} /></span>
+              <span className={styles.rowIcon}><SolidGlyph d={S.user} size={20} /></span>
               Sign in
               <span className={styles.rowChevron}><Glyph paths={G.chevron} size={18} /></span>
             </Link>
           </li>
           <li>
             <Link href="/signup" className={styles.row} onClick={() => setMoreOpen(false)}>
-              <span className={styles.rowIcon}><Glyph paths={G.plus} size={20} /></span>
+              <span className={styles.rowIcon}><SolidGlyph d={S.plus} size={20} /></span>
               Create account
               <span className={styles.rowChevron}><Glyph paths={G.chevron} size={18} /></span>
             </Link>
           </li>
           <li>
             <Link href="/login?portal=dealer" className={styles.row} onClick={() => setMoreOpen(false)}>
-              <span className={styles.rowIcon}><Glyph paths={G.store} size={20} /></span>
+              <span className={styles.rowIcon}><SolidGlyph d={S.store} size={20} /></span>
               Dealer portal
               <span className={styles.rowChevron}><Glyph paths={G.chevron} size={18} /></span>
             </Link>
           </li>
           <li>
             <Link href="/terms" className={styles.row} onClick={() => setMoreOpen(false)}>
-              <span className={styles.rowIcon}><Glyph paths={G.doc} size={20} /></span>
+              <span className={styles.rowIcon}><SolidGlyph d={S.doc} size={20} /></span>
               Terms of Use
               <span className={styles.rowChevron}><Glyph paths={G.chevron} size={18} /></span>
             </Link>
           </li>
           <li>
             <Link href="/privacy" className={styles.row} onClick={() => setMoreOpen(false)}>
-              <span className={styles.rowIcon}><Glyph paths={G.shield} size={20} /></span>
+              <span className={styles.rowIcon}><SolidGlyph d={S.shield} size={20} /></span>
               Privacy Policy
               <span className={styles.rowChevron}><Glyph paths={G.chevron} size={18} /></span>
             </Link>
@@ -393,7 +412,7 @@ export default function MobileShell({ children }: { children: React.ReactNode })
 
         {showInstall && installEvt && (
           <button type="button" className={styles.installBtn} onClick={promptInstall}>
-            <Glyph paths={G.download} size={18} /> Install TauraNesu on your phone
+            <SolidGlyph d={S.download} size={18} /> Install TauraNesu on your phone
           </button>
         )}
         {showInstall && !installEvt && isIOS && (
@@ -405,3 +424,5 @@ export default function MobileShell({ children }: { children: React.ReactNode })
     </div>
   );
 }
+
+successfully downloaded text file (SHA: a6f6c9f6966922a4129f801596f524a89f50fd7d)
