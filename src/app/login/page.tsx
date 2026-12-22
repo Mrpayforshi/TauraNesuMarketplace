@@ -133,7 +133,7 @@ function LoginForm() {
 
   return (
     <AuthShell
-      title={isDealerPortal ? 'Dealer sign in' : 'Sign in to TauraNesu'}
+      title={isDealerPortal ? 'Dealer sign in' : 'Sign in'}
       won={won}
       welcome={welcome}
       below={isDealerPortal ? (
