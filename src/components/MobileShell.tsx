@@ -424,5 +424,3 @@ export default function MobileShell({ children }: { children: React.ReactNode })
     </div>
   );
 }
-
-successfully downloaded text file (SHA: a6f6c9f6966922a4129f801596f524a89f50fd7d)
