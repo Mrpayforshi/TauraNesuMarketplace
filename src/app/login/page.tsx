@@ -2,13 +2,14 @@
 
 'use client';
 
-import { useState, Suspense, ChangeEvent, FormEvent } from 'react';
+import { useState, useRef, useCallback, Suspense, ChangeEvent, FormEvent } from 'react';
 import { useRouter, useSearchParams } from 'next/navigation';
 import Link from 'next/link';
-import Navbar from '@/components/Navbar';
-import { setAccessToken, clearAccessToken } from '@/lib/client-auth';
+import AuthShell from '@/components/auth/AuthShell';
+import PasswordLine, { PasswordLineHandle } from '@/components/auth/PasswordLine';
+import { setAccessToken } from '@/lib/client-auth';
 import { normalizeZimPhone } from '@/lib/phone-auth';
-import styles from './login.module.css';
+import styles from '@/components/auth/auth.module.css';
 
 // Set NEXT_PUBLIC_CONTACT_EMAIL in Vercel (Settings → Environment Variables).
 // If it isn't set, the dealer page shows plain text instead of a broken link.
@@ -27,12 +28,31 @@ function LoginForm() {
 
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
-  const [showPassword, setShowPassword] = useState(false);
   const [error, setError] = useState('');
   const [loading, setLoading] = useState(false);
+  const [won, setWon] = useState(false);
+  const [welcome, setWelcome] = useState<string | null>(null);
+  const line = useRef<PasswordLineHandle>(null);
+
+  // Firing the password empties the field; keep the message that explains why.
+  const typePassword = useCallback((v: string) => {
+    setPassword(v);
+    if (v) setError('');
+  }, []);
+
+  /** Ring, tick, yellow wash, then on to the next screen. */
+  async function enter(path: string) {
+    setWon(true);
+    await line.current?.ring();
+    setWelcome('Welcome back');
+    await new Promise(resolve => setTimeout(resolve, 600));
+    router.push(path);
+    router.refresh();
+  }
 
   async function handleSubmit(e: FormEvent) {
     e.preventDefault();
+    if (loading) return;
     setError('');
 
     if (isDealerPortal) {
@@ -55,17 +75,39 @@ function LoginForm() {
     }
 
     setLoading(true);
+    // Set when the line has already done its final move (fired or curled).
+    let settled = false;
     try {
-      const res = await fetch('/api/auth/login', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ email: email.trim().toLowerCase(), password }),
-      });
+      // The line stays pulled back while the password is checked.
+      const [res] = await Promise.all([
+        fetch('/api/auth/login', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ email: email.trim().toLowerCase(), password }),
+        }),
+        line.current?.pull(),
+      ]);
 
       const data = await res.json();
 
       if (!res.ok) {
         setError(data.error || 'Login failed. Please try again.');
+        // Only a wrong password gets fired away. Rate limits and server
+        // errors keep what was typed.
+        if (res.status === 401) {
+          settled = true;
+          await line.current?.fire();
+        }
+        return;
+      }
+
+      // Came in through the Dealer entry point — honour that intent.
+      // isAdmin and isDealer are not mutually exclusive, so don't fall back
+      // to /admin just because the account also carries the admin flag.
+      if (isDealerPortal && !data.isDealer) {
+        setError(
+          "This account isn't registered as a dealer. Sign in with your dealer account, or contact us to set one up."
+        );
         return;
       }
 
@@ -75,183 +117,78 @@ function LoginForm() {
         setAccessToken(data.session);
       }
 
-      if (isDealerPortal) {
-        // Came in through the Dealer entry point — honour that intent.
-        // isAdmin and isDealer are not mutually exclusive (an account can
-        // be both at once), so don't fall back to /admin just because the
-        // account also happens to carry the admin flag.
-        if (data.isDealer) {
-          router.push('/dealer/dashboard');
-        } else {
-          // Don't leave a buyer session behind after telling them the
-          // dealer sign-in failed.
-          clearAccessToken();
-          setError(
-            "This account isn't registered as a dealer. Sign in with your dealer account, or contact us to set one up."
-          );
-          return;
-        }
-      } else if (data.role === 'admin') {
-        router.push('/admin');
-      } else if (data.role === 'dealer') {
-        router.push('/dealer/dashboard');
-      } else {
-        router.push('/listings');
-      }
-      router.refresh();
+      settled = true;
+      await enter(
+        isDealerPortal || data.role === 'dealer' ? '/dealer/dashboard'
+          : data.role === 'admin' ? '/admin'
+          : '/listings'
+      );
     } catch {
       setError('Network error — please check your connection.');
     } finally {
+      if (!settled) await line.current?.relax();
       setLoading(false);
     }
   }
 
   return (
-    <>
-      <Navbar />
-      <main className={styles.root}>
-        <div className={styles.container}>
-
-          {/* Left panel — branding */}
-          <div className={styles.panel}>
-            <div className={styles.panelInner}>
-              <div className={styles.panelLogo}>TauraNesu</div>
-              <h2 className={styles.panelHeading}>
-                {isDealerPortal ? 'Sign in to your dealer account' : "Zimbabwe's premium car marketplace"}
-              </h2>
-              <ul className={styles.panelList}>
-                <li className={styles.panelItem}>
-                  <span className={styles.panelCheck}>✓</span>
-                  Manage your listings in one place
-                </li>
-                <li className={styles.panelItem}>
-                  <span className={styles.panelCheck}>✓</span>
-                  Track enquiries and favourites
-                </li>
-                <li className={styles.panelItem}>
-                  <span className={styles.panelCheck}>✓</span>
-                  Dealer tools & analytics
-                </li>
-              </ul>
-            </div>
-            <div className={styles.panelDecor} aria-hidden />
-          </div>
-
-          {/* Right panel — form */}
-          <div className={styles.formSide}>
-            <div className={styles.card}>
-              <h1 className={styles.title}>{isDealerPortal ? 'Dealer sign in' : 'Sign in'}</h1>
-              {isDealerPortal ? (
-                <p className={styles.sub}>
-                  Dealer accounts are created by TauraNesu —{' '}
-                  {CONTACT_EMAIL ? (
-                    <a href={`mailto:${CONTACT_EMAIL}`} className={styles.link}>
-                      contact us to get set up
-                    </a>
-                  ) : (
-                    'contact us to get set up'
-                  )}.
-                </p>
-              ) : (
-                <p className={styles.sub}>
-                  Don't have an account?{' '}
-                  <Link href="/signup" className={styles.link}>Create one free</Link>
-                </p>
-              )}
-
-              <form onSubmit={handleSubmit} noValidate className={styles.form}>
-
-                <div className={styles.field}>
-                  <label className={styles.label} htmlFor="email">
-                    {isDealerPortal ? 'Email or phone number' : 'Email address'}
-                  </label>
-                  <input
-                    id="email"
-                    type={isDealerPortal ? 'text' : 'email'}
-                    value={email}
-                    onChange={(e: ChangeEvent<HTMLInputElement>) => { setEmail(e.target.value); setError(''); }}
-                    className={styles.input}
-                    placeholder={isDealerPortal ? 'you@example.com or 0771234567' : 'you@example.com'}
-                    autoComplete={isDealerPortal ? 'username' : 'email'}
-                    autoFocus
-                  />
-                </div>
-
-                <div className={styles.field}>
-                  <div className={styles.labelRow}>
-                    <label className={styles.label} htmlFor="password">Password</label>
-                    <Link href="/forgot-password" className={styles.forgotLink}>Forgot password?</Link>
-                  </div>
-                  <div className={styles.passwordWrap}>
-                    <input
-                      id="password"
-                      type={showPassword ? 'text' : 'password'}
-                      value={password}
-                      onChange={(e: ChangeEvent<HTMLInputElement>) => { setPassword(e.target.value); setError(''); }}
-                      className={styles.input}
-                      placeholder="••••••••"
-                      autoComplete="current-password"
-                    />
-                    <button
-                      type="button"
-                      className={styles.eyeBtn}
-                      onClick={() => setShowPassword(v => !v)}
-                      aria-label={showPassword ? 'Hide password' : 'Show password'}
-                    >
-                      {showPassword ? (
-                        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
-                          <path d="M17.94 17.94A10.07 10.07 0 0 1 12 20c-7 0-11-8-11-8a18.45 18.45 0 0 1 5.06-5.94"/>
-                          <path d="M9.9 4.24A9.12 9.12 0 0 1 12 4c7 0 11 8 11 8a18.5 18.5 0 0 1-2.16 3.19"/>
-                          <line x1="1" y1="1" x2="23" y2="23"/>
-                        </svg>
-                      ) : (
-                        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
-                          <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/>
-                          <circle cx="12" cy="12" r="3"/>
-                        </svg>
-                      )}
-                    </button>
-                  </div>
-                </div>
-
-                {error && (
-                  <div className={styles.errorBox}>
-                    <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
-                      <circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/>
-                    </svg>
-                    {error}
-                  </div>
-                )}
-
-                <button type="submit" className={styles.submitBtn} disabled={loading}>
-                  {loading ? (
-                    <span className={styles.spinner} aria-hidden />
-                  ) : null}
-                  {loading ? 'Signing in…' : 'Sign in'}
-                </button>
-
-              </form>
-
-              {!isDealerPortal && (
-                <>
-                  <div className={styles.divider}><span>or continue as</span></div>
-                  <div className={styles.altLinks}>
-                    <Link href="/login?portal=dealer" className={styles.altBtn}>
-                      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
-                        <rect x="2" y="3" width="20" height="14" rx="2"/><line x1="8" y1="21" x2="16" y2="21"/><line x1="12" y1="17" x2="12" y2="21"/>
-                      </svg>
-                      Dealer Portal
-                    </Link>
-                  </div>
-                </>
-              )}
-
-            </div>
-          </div>
-
+    <AuthShell
+      title={isDealerPortal ? 'Dealer sign in' : 'Sign in to TauraNesu'}
+      won={won}
+      welcome={welcome}
+      below={isDealerPortal ? (
+        <>
+          Dealer accounts are created by TauraNesu.<br />
+          {CONTACT_EMAIL ? (
+            <a href={`mailto:${CONTACT_EMAIL}`} className={styles.link}>Contact us to get set up</a>
+          ) : (
+            'Contact us to get set up.'
+          )}
+          <br />
+          <Link href="/login" className={styles.link}>Not a dealer? Sign in here</Link>
+        </>
+      ) : (
+        <>
+          <Link href="/login?portal=dealer" className={styles.link}>Sign in as a dealer</Link>
+          <br />
+          New to TauraNesu? <Link href="/signup" className={styles.link}>Create an account</Link>
+        </>
+      )}
+    >
+      <form onSubmit={handleSubmit} noValidate className={styles.form}>
+        <div className={`${styles.field} ${styles.fade}`}>
+          <label className={styles.label} htmlFor="email">
+            {isDealerPortal ? 'Email or phone number' : 'Email address'}
+          </label>
+          <input
+            id="email"
+            type={isDealerPortal ? 'text' : 'email'}
+            value={email}
+            onChange={(e: ChangeEvent<HTMLInputElement>) => { setEmail(e.target.value); setError(''); }}
+            className={styles.input}
+            autoComplete={isDealerPortal ? 'username' : 'email'}
+            autoFocus
+          />
         </div>
-      </main>
-    </>
+
+        <PasswordLine
+          ref={line}
+          id="password"
+          label="Password"
+          value={password}
+          onChange={typePassword}
+          autoComplete="current-password"
+          readOnly={loading}
+          aside={<Link href="/forgot-password" className={styles.textBtn}>Forgot password?</Link>}
+        />
+
+        <p className={`${styles.message} ${styles.fade}`} aria-live="polite">{error}</p>
+
+        <button type="submit" className={`${styles.submit} ${styles.fade}`} disabled={loading}>
+          {loading ? 'Checking…' : 'Sign in'}
+        </button>
+      </form>
+    </AuthShell>
   );
 }
 
