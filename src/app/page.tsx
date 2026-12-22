@@ -335,7 +335,7 @@ export default async function HomePage() {
             <div className={styles.footerGrid}>
               <div className={styles.footerBrand}>
                 <Link href="/" className={styles.footerLogo} aria-label="TauraNesu home">
-                  <img src="/brand/tauranesu-logo.svg" alt="TauraNesu" style={{ height: 36, width: 'auto', display: 'block' }} />
+                  <img src="/brand/tauranesu-icon.svg" alt="TauraNesu" style={{ height: 56, width: 56, display: 'block', marginLeft: -8 }} />
                 </Link>
                 <p className={styles.footerTagline}>Zimbabwe&apos;s trusted car marketplace.</p>
                 <div className={styles.footerSocials}>
