@@ -135,5 +135,3 @@ export default function Navbar() {
     </nav>
   );
 }
-
-successfully downloaded text file (SHA: 091272c67501c7e0995fca38c2522ab7fc9a9bb3)
