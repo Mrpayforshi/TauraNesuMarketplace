@@ -4,6 +4,7 @@ import { useEffect, useState } from 'react';
 import { useParams, useRouter } from 'next/navigation';
 import { authFetch, clearAccessToken } from '@/lib/client-auth';
 import ListingDetailView, { ListingDetailData } from '@/components/listing-detail/ListingDetailView';
+import CreatePost from '@/components/admin/CreatePost';
 import styles from './view.module.css';
 
 export default function AdminListingViewPage() {
@@ -18,6 +19,7 @@ export default function AdminListingViewPage() {
   const [showRejectBox, setShowRejectBox] = useState(false);
   const [rejectReason, setRejectReason] = useState('');
   const [rejectError, setRejectError] = useState('');
+  const [showPost, setShowPost] = useState(false);
 
   async function load() {
     setLoading(true);
@@ -144,10 +146,41 @@ export default function AdminListingViewPage() {
                   </div>
                 )}
               </div>
+            ) : listing.status === 'active' ? (
+              // Only live listings: the caption links to the public page.
+              <button type="button" className={styles.postBtn} onClick={() => setShowPost(true)}>
+                Create post
+              </button>
             ) : undefined
           }
         />
       ) : null}
+      {showPost && listing?.slug && (
+        <CreatePost
+          car={{
+            make: listing.make,
+            model: listing.model,
+            year: listing.year,
+            price_usd: listing.price_usd,
+            mileage_km: listing.mileage_km,
+            fuel_type: listing.fuel_type,
+            transmission: listing.transmission,
+            city: listing.dealers?.city,
+          }}
+          slug={listing.slug}
+          photos={Array.from(
+            new Set(
+              [
+                listing.primary_image_url,
+                ...[...listing.listing_images]
+                  .sort((a, b) => a.display_order - b.display_order)
+                  .map((img) => img.image_url),
+              ].filter((url): url is string => !!url)
+            )
+          )}
+          onClose={() => setShowPost(false)}
+        />
+      )}
     </main>
   );
 }
