@@ -1,21 +1,23 @@
-'use client';
+   'use client';
 
-import { useState, useRef, useCallback, ChangeEvent, FormEvent } from 'react';
+import { useState, useEffect, useRef, useCallback, ChangeEvent, FormEvent } from 'react';
 import { useRouter } from 'next/navigation';
 import Link from 'next/link';
 import AuthShell from '@/components/auth/AuthShell';
 import PasswordLine, { PasswordLineHandle } from '@/components/auth/PasswordLine';
 import { passwordStrength } from '@/components/auth/strength';
 import { setAccessToken } from '@/lib/client-auth';
+import { normalizeBuyerPhone, safeNext } from '@/lib/buyer-phone';
 import styles from '@/components/auth/auth.module.css';
 
 export default function SignupPage() {
   const router = useRouter();
-  // True when Supabase email confirmation is on: the account exists but there
-  // is no session yet, so we show "check your email" instead of redirecting.
-  const [confirmEmail, setConfirmEmail] = useState(false);
   const [fullName, setFullName] = useState('');
   const [email, setEmail] = useState('');
+  const [phone, setPhone] = useState('');
+  // Where to go afterwards, e.g. back to the car being enquired about.
+  const [next, setNext] = useState<string | null>(null);
+  useEffect(() => { setNext(safeNext(new URLSearchParams(window.location.search).get('next'))); }, []);
   const [password, setPassword] = useState('');
   const [confirm, setConfirm] = useState('');
   const [error, setError] = useState('');
@@ -37,6 +39,7 @@ export default function SignupPage() {
 
     if (!fullName.trim() || fullName.trim().length < 2) { setError('Please enter your full name.'); return; }
     if (!email.trim() || !email.includes('@')) { setError('Please enter a valid email address.'); return; }
+    if (!normalizeBuyerPhone(phone)) { setError('Please enter a valid phone number, e.g. 0771234567.'); return; }
     if (!password) { setError('Please choose a password.'); return; }
 
     setLoading(true);
@@ -63,6 +66,7 @@ export default function SignupPage() {
           body: JSON.stringify({
             full_name: fullName.trim(),
             email: email.trim().toLowerCase(),
+            phone: phone.trim(),
             password,
           }),
         }),
@@ -83,15 +87,12 @@ export default function SignupPage() {
       setWon(true);
       await line.current?.ring();
 
-      if (data.session) {
-        setWelcome('You\u2019re in');
-        await new Promise(resolve => setTimeout(resolve, 600));
-        router.push('/listings');
-        router.refresh();
-      } else {
-        setWon(false);
-        setConfirmEmail(true);
-      }
+      setWelcome('You\u2019re in');
+      await new Promise(resolve => setTimeout(resolve, 600));
+      // Account made but no session: sign in, then carry on to the same place.
+      const after = next ?? '/listings';
+      router.push(data.session ? after : `/login?next=${encodeURIComponent(after)}`);
+      router.refresh();
     } catch {
       setError('Network error — please check your connection.');
     } finally {
@@ -100,27 +101,12 @@ export default function SignupPage() {
     }
   }
 
-  if (confirmEmail) {
-    return (
-      <AuthShell title="Check your email">
-        <div className={styles.form}>
-          <p className={styles.text}>
-            We sent a confirmation link to {email.trim().toLowerCase()}. Open it to
-            activate your account, then sign in.
-          </p>
-          <p className={styles.hint}>Can&apos;t find it? Check your spam folder.</p>
-          <Link href="/login" className={styles.submit}>Go to sign in</Link>
-        </div>
-      </AuthShell>
-    );
-  }
-
   return (
     <AuthShell
       title="Create your account"
       won={won}
       welcome={welcome}
-      below={<>Already have an account? <Link href="/login" className={styles.link}>Sign in</Link></>}
+      below={<>Already have an account? <Link href={next ? `/login?next=${encodeURIComponent(next)}` : '/login'} className={styles.link}>Sign in</Link></>}
     >
       <form onSubmit={handleSubmit} noValidate className={styles.form}>
         <div className={`${styles.field} ${styles.fade}`}>
@@ -146,6 +132,19 @@ export default function SignupPage() {
             onChange={(e: ChangeEvent<HTMLInputElement>) => { setEmail(e.target.value); clearError(); }}
             className={styles.input}
             autoComplete="email"
+          />
+        </div>
+
+        <div className={`${styles.field} ${styles.fade}`}>
+          <label className={styles.label} htmlFor="phone">Phone number (WhatsApp)</label>
+          <input
+            id="phone"
+            type="tel"
+            value={phone}
+            onChange={(e: ChangeEvent<HTMLInputElement>) => { setPhone(e.target.value); clearError(); }}
+            className={styles.input}
+            autoComplete="tel"
+            placeholder="0771234567"
           />
         </div>
 
@@ -175,6 +174,7 @@ export default function SignupPage() {
         <p className={`${styles.message} ${styles.fade}`} aria-live="polite">{error}</p>
 
         <p className={`${styles.hint} ${styles.fade}`}>
+          If you enquire about a car, we pass your name and number to the dealer to arrange a viewing.
           By creating an account you agree to our{' '}
           <Link href="/terms" className={styles.link} target="_blank">Terms of Service</Link>
           {' '}and{' '}
