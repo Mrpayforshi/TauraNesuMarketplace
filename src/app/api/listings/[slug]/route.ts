@@ -1,5 +1,6 @@
 import { NextRequest, NextResponse } from 'next/server'
 import { createServerClient } from '@/lib/supabase'
+import { getPublicContacts } from '@/lib/public-contacts'
 
 export async function GET(
   _req: NextRequest,
@@ -15,7 +16,7 @@ export async function GET(
       body_type, transmission, fuel_type, colour, description,
       is_special, status, primary_image_url, condition, drive,
       published_at, created_at,
-      dealers ( name, phone, city ),
+      dealer_id,
       listing_images ( image_url, display_order )
     `)
     .eq('slug', slug)
@@ -34,5 +35,7 @@ export async function GET(
     )
   }
 
-  return NextResponse.json({ listing })
+  const { dealer_id, ...rest } = listing
+  const contacts = await getPublicContacts([dealer_id])
+  return NextResponse.json({ listing: { ...rest, contact: contacts[dealer_id] ?? null } })
 }
