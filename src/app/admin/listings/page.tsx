@@ -15,6 +15,8 @@ interface Listing {
   status: 'draft' | 'pending_review' | 'active' | 'rejected' | 'sold' | 'archived' | 'deleted';
   created_at: string;
   primary_image_url: string | null;
+  is_special?: boolean | null;
+  view_count?: number;
   dealers: { id: string; name: string } | null;
 }
 
@@ -119,6 +121,24 @@ export default function AdminListingsPage() {
   // otherwise the dealer name would disappear after an action.
   function mergeListing(id: string, patch: Partial<Listing>) {
     setListings(prev => prev.map(l => (l.id === id ? { ...l, ...patch } : l)));
+  }
+
+  async function toggleSpecial(listing: Listing) {
+    setActioningId(listing.id);
+    try {
+      const res = await authFetch(`/api/admin/listings/${listing.id}`, {
+        method: 'PATCH',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ is_special: !listing.is_special }),
+      });
+      const data = await res.json();
+      if (!res.ok) throw new Error(data.error || 'Action failed');
+      mergeListing(listing.id, data.listing);
+    } catch (e) {
+      alert(e instanceof Error ? e.message : 'Something went wrong');
+    } finally {
+      setActioningId(null);
+    }
   }
 
   async function handleApprove(listing: Listing) {
@@ -318,6 +338,8 @@ export default function AdminListingsPage() {
                   <th>Vehicle</th>
                   <th>Price</th>
                   <th>Status</th>
+                  <th>Views</th>
+                  <th>Special</th>
                   <th>Created</th>
                   <th aria-label="Actions" />
                 </tr>
@@ -341,6 +363,16 @@ export default function AdminListingsPage() {
                     <td><span className={styles.vehicleName}>{listing.year} {listing.make} {listing.model}</span></td>
                     <td className={styles.price}>{formatPrice(listing.price_usd)}</td>
                     <td><span className={styles.statusBadge} data-status={listing.status}>{formatStatusLabel(listing.status)}</span></td>
+                    <td className={styles.muted}>{listing.view_count ?? 0}</td>
+                    <td>
+                      <input
+                        type="checkbox"
+                        checked={!!listing.is_special}
+                        disabled={actioningId === listing.id}
+                        onChange={() => toggleSpecial(listing)}
+                        aria-label={`Car special: ${listing.make} ${listing.model}`}
+                      />
+                    </td>
                     <td className={styles.muted}>{formatDate(listing.created_at)}</td>
                     <td className={styles.actionsCell}>
                       <Link
