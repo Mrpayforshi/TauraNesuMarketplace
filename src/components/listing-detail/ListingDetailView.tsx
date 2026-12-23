@@ -28,7 +28,8 @@ export interface ListingDetailData {
   is_special?: boolean | null;
   created_at: string;
   published_at?: string | null;
-  dealers?: { id: string; name: string } | null;
+  dealers?: { id: string; name: string; city?: string | null } | null;
+  slug?: string | null;
   listing_images: ListingImage[];
   primary_image_url?: string | null;
   rejection_reason?: string | null;
