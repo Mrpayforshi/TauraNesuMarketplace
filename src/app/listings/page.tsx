@@ -1,4 +1,4 @@
-import Link from 'next/link';
+ import Link from 'next/link';
 import { createServerClient } from '@/lib/supabase';
 import { getPublicContacts } from '@/lib/public-contacts';
 import Navbar from '@/components/Navbar';
@@ -252,27 +252,51 @@ export default async function ListingsPage({ searchParams }: { searchParams: Sea
                     const firstImg = listing.primary_image_url || null;
                     return (
                       <Link key={listing.id} href={`/listings/${listing.slug}`} className={styles.card}>
+                        <div className={styles.cardBrand}>
+                          <img src="/brand/tauranesu-logo.svg" alt="TauraNesu" />
+                        </div>
                         <div className={styles.cardImgWrap}>
                           {listing.body_type && <span className={styles.cardBadge}>{listing.body_type}</span>}
                           {listing.trade_in_available && <span className={styles.tradeBadge}>Trade-in OK</span>}
                           {firstImg ? (
                             <img src={firstImg} alt={`${listing.make} ${listing.model}`} className={styles.cardImg} />
                           ) : (
-                            <div className={styles.cardImgPlaceholder}>
-                              <svg width="36" height="36" viewBox="0 0 24 24" fill="none" stroke="rgba(255,255,255,0.15)" strokeWidth="1.5">
-                                <rect x="1" y="3" width="15" height="13" rx="2"/>
-                                <path d="M16 8h4l3 3v5h-7V8z"/>
-                                <circle cx="5.5" cy="18.5" r="2.5"/>
-                                <circle cx="18.5" cy="18.5" r="2.5"/>
-                              </svg>
-                            </div>
+                            <div className={styles.cardImgPlaceholder}>Photo coming soon</div>
                           )}
                         </div>
                         <div className={styles.cardBody}>
-                          <p className={styles.cardTitle}>{listing.make} {listing.model}</p>
-                          <p className={styles.cardSub}>{listing.year}{listing.mileage_km ? ` · ${listing.mileage_km.toLocaleString()} km` : ''}{listing.transmission ? ` · ${listing.transmission}` : ''}</p>
-                          <p className={styles.cardPrice}>${listing.price_usd?.toLocaleString()}</p>
-                          {contact?.city && <p className={styles.cardDealer}>{contact.city}</p>}
+                          <div className={styles.cardHead}>
+                            <div className={styles.cardName}>
+                              <p className={styles.cardTitle}>{listing.make} {listing.model}</p>
+                              {contact?.city && (
+                                <p className={styles.cardPlace}>
+                                  <img src="/icons/specs/pin.png" alt="" />
+                                  {contact.city}
+                                </p>
+                              )}
+                            </div>
+                            <p className={styles.cardPrice}>
+                              <span>USD</span>
+                              {listing.price_usd?.toLocaleString()}
+                            </p>
+                          </div>
+                          <ul className={styles.specs}>
+                            {[
+                              { icon: 'calendar', label: 'Year', value: listing.year },
+                              { icon: 'speed', label: 'Mileage', value: listing.mileage_km != null ? `${listing.mileage_km.toLocaleString()} km` : null },
+                              { icon: 'fuel', label: 'Fuel', value: listing.fuel_type },
+                              { icon: 'gear', label: 'Gearbox', value: listing.transmission },
+                            ].map(spec => (
+                              <li key={spec.label} className={styles.spec}>
+                                <img src={`/icons/specs/${spec.icon}.png`} alt={spec.label} />
+                                <span>{spec.value ?? '—'}</span>
+                              </li>
+                            ))}
+                          </ul>
+                          <span className={styles.cardCta}>
+                            View full listing
+                            <img src="/icons/specs/arrow.png" alt="" />
+                          </span>
                         </div>
                       </Link>
                     );
