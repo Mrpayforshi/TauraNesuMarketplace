@@ -8,6 +8,8 @@ import CompareShowcase from '@/components/CompareShowcase';
 import ManufacturerGrid from '@/components/ManufacturerGrid';
 import PathsStrip from '@/components/PathsStrip';
 import { getCompareData } from '@/lib/catalogue';
+import { getPublicContacts } from '@/lib/public-contacts';
+import { getSiteSettings, waDigits } from '@/lib/site-settings';
 import {
   IconShieldCheck,
   IconCar,
@@ -65,7 +67,7 @@ async function getLatestListings() {
   const supabase = createServerClient();
   const { data, error } = await supabase
     .from('listings')
-    .select('id, make, model, year, price_usd, body_type, slug, primary_image_url, trade_in_available, dealers(name, phone)')
+    .select('id, make, model, year, price_usd, body_type, slug, primary_image_url, trade_in_available, dealer_id')
     .eq('status', 'active')
     .order('created_at', { ascending: false })
     .limit(6);
@@ -76,7 +78,8 @@ async function getLatestListings() {
 }
 
 export default async function HomePage() {
-  const [listings, stats, compare] = await Promise.all([getLatestListings(), getSiteStats(), getCompareData()]);
+  const [listings, stats, compare, settings] = await Promise.all([getLatestListings(), getSiteStats(), getCompareData(), getSiteSettings()]);
+  const contacts = await getPublicContacts(listings.map((l: any) => l.dealer_id));
 
   return (
     <>
@@ -115,23 +118,23 @@ export default async function HomePage() {
             <HeroSearch />
 
             {/* "or" divider + "Let TauraNesu help you find a car" card and its request form */}
-            <HelpCard />
+            <HelpCard whatsapp={waDigits(settings.whatsapp)} />
 
             <div className={styles.heroPills}>
               {[
-                { label: 'SUVs' },
-                { label: 'Sedans' },
-                { label: 'Hatchbacks' },
-                { label: 'Pickups' },
-                { label: 'Trucks' },
-                { label: 'Buses' },
-                { label: 'Under $10k' },
-                { label: 'Specials' },
+                { label: 'SUVs', href: '/listings?body_type=suv' },
+                { label: 'Sedans', href: '/listings?body_type=sedan' },
+                { label: 'Hatchbacks', href: '/listings?body_type=hatchback' },
+                { label: 'Pickups', href: '/listings?body_type=pickup' },
+                { label: 'Trucks', href: '/listings?body_type=truck' },
+                { label: 'Buses', href: '/listings?body_type=bus' },
+                { label: 'Under $10k', href: '/listings?max_price=10000' },
+                { label: 'Specials', href: '/listings?specials=true' },
                 { label: 'Trade-in Accepted', href: '/listings?trade_in=true' },
               ].map(({ label, href }) => (
                 <Link
                   key={label}
-                  href={href || `/listings?q=${encodeURIComponent(label)}`}
+                  href={href}
                   className={styles.heroPill}
                 >
                   {label}
@@ -216,9 +219,9 @@ export default async function HomePage() {
                 <p className={styles.emptyState}>No listings yet — check back soon.</p>
               ) : (
                 listings.map((listing: any) => {
-                  const dealer = Array.isArray(listing.dealers) ? listing.dealers[0] : listing.dealers;
+                  const contact = contacts[listing.dealer_id];
                   const firstImg = listing.primary_image_url || null;
-                  const phone = dealer?.phone?.replace(/\D/g, '') || '';
+                  const phone = contact?.whatsapp || '';
                   return (
                     <div key={listing.id} className={styles.listingCard}>
                       <Link href={`/listings/${listing.slug}`} className={styles.listingImgWrap}>
@@ -239,7 +242,7 @@ export default async function HomePage() {
                       <div className={styles.listingBody}>
                         <p className={styles.listingTitle}>{listing.make} {listing.model} {listing.year}</p>
                         <p className={styles.listingPrice}>${listing.price_usd?.toLocaleString()}</p>
-                        <p className={styles.listingDealer}>{dealer?.name || 'TauraNesu Dealer'}</p>
+                        {contact?.city && <p className={styles.listingDealer}>{contact.city}</p>}
                       </div>
                       {phone ? (
                         <a
@@ -337,26 +340,32 @@ export default async function HomePage() {
                 <Link href="/" className={styles.footerLogo} aria-label="TauraNesu home">
                   <img src="/brand/tauranesu-icon.svg" alt="TauraNesu" style={{ height: 56, width: 56, display: 'block', marginLeft: -8 }} />
                 </Link>
-                <p className={styles.footerTagline}>Zimbabwe&apos;s trusted car marketplace.</p>
+                {settings.footer_tagline && <p className={styles.footerTagline}>{settings.footer_tagline}</p>}
                 <div className={styles.footerSocials}>
-                  <a href="#" aria-label="Facebook" className={styles.socialIcon}>
+                  {settings.facebook_url && (
+                    <a href={settings.facebook_url} target="_blank" rel="noopener noreferrer" aria-label="Facebook" className={styles.socialIcon}>
                     <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor">
                       <path d="M18 2h-3a5 5 0 0 0-5 5v3H7v4h3v8h4v-8h3l1-4h-4V7a1 1 0 0 1 1-1h3z" />
                     </svg>
                   </a>
-                  <a href="#" aria-label="WhatsApp" className={styles.socialIcon}>
+                  )}
+                  {settings.whatsapp && (
+                    <a href={`https://wa.me/${waDigits(settings.whatsapp)}`} target="_blank" rel="noopener noreferrer" aria-label="WhatsApp" className={styles.socialIcon}>
                     <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor">
                       <path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347z" />
                       <path d="M12 0C5.373 0 0 5.373 0 12c0 2.127.558 4.126 1.534 5.856L.054 23.447a.5.5 0 0 0 .617.608l5.796-1.522A11.95 11.95 0 0 0 12 24c6.627 0 12-5.373 12-12S18.627 0 12 0zm0 22c-1.896 0-3.665-.523-5.176-1.432l-.36-.215-3.742.983.998-3.648-.235-.374A9.945 9.945 0 0 1 2 12C2 6.477 6.477 2 12 2s10 4.477 10 10-4.477 10-10 10z" />
                     </svg>
                   </a>
-                  <a href="#" aria-label="Instagram" className={styles.socialIcon}>
+                  )}
+                  {settings.instagram_url && (
+                    <a href={settings.instagram_url} target="_blank" rel="noopener noreferrer" aria-label="Instagram" className={styles.socialIcon}>
                     <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
                       <rect x="2" y="2" width="20" height="20" rx="5" ry="5" />
                       <circle cx="12" cy="12" r="4" />
                       <circle cx="17.5" cy="6.5" r="0.5" fill="currentColor" />
                     </svg>
                   </a>
+                  )}
                 </div>
               </div>
 
