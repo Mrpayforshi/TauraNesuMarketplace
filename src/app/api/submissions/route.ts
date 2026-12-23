@@ -1,5 +1,6 @@
 import { NextRequest, NextResponse } from 'next/server'
-import { createServerClient } from '@/lib/supabase'
+import { createAdminClient } from '@/lib/supabase'
+import { checkRateLimit, getClientIp, tooManyRequests } from '@/lib/rateLimit'
 
 // ─── Validation helpers ────────────────────────────────────────────────────
 
@@ -131,7 +132,12 @@ export async function POST(request: NextRequest) {
 
     const id = crypto.randomUUID()
 
-    const supabase = createServerClient()
+    // 3 cars per hour from one connection. Checked after validation so typos don't count.
+    const limit = await checkRateLimit(getClientIp(request), { prefix: 'submit', limit: 3, windowSec: 3600 })
+    if (!limit.ok) return tooManyRequests(limit.retryAfterSec)
+
+    // Server-only client: the public no longer has insert access to this table.
+    const supabase = createAdminClient()
 
     const { error } = await supabase
       .from('submissions')
