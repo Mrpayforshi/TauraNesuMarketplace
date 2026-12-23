@@ -1,14 +1,15 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { getAdminFromRequest } from '@/lib/admin-auth';
 import { createAdminClient } from '@/lib/supabase';
+import { normalizeZimPhone } from '@/lib/phone-auth';
 
 const VALID_STATUSES = ['pending', 'active', 'suspended'];
 const VALID_TIERS = ['basic', 'standard', 'premium'];
 
 /**
  * PATCH /api/admin/dealers/[id]
- * Update dealer status, subscription_tier, listing_limit, or notes.
- * Body: { status?, subscription_tier?, listing_limit?, notes? }
+ * Update dealer status, tier, listing limit, notes or contact details.
+ * Body: { status?, subscription_tier?, listing_limit?, notes?, name?, contact_name?, phone?, whatsapp?, city? }
  */
 export async function PATCH(
   request: NextRequest,
@@ -64,6 +65,21 @@ export async function PATCH(
 
     if ('notes' in body) {
       updateData.notes = body.notes ?? null;
+    }
+
+    for (const key of ['name', 'contact_name', 'phone', 'whatsapp', 'city'] as const) {
+      if (!(key in body)) continue;
+      const value = typeof body[key] === 'string' ? (body[key] as string).trim().slice(0, 120) : '';
+      if (key === 'name' && !value) {
+        return NextResponse.json({ error: 'Dealer name is required' }, { status: 400 });
+      }
+      if (value && (key === 'phone' || key === 'whatsapp') && !normalizeZimPhone(value)) {
+        return NextResponse.json(
+          { error: 'Enter a valid Zimbabwean phone number, e.g. 0771234567' },
+          { status: 400 }
+        );
+      }
+      updateData[key] = value || null;
     }
 
     if (Object.keys(updateData).length === 0) {
