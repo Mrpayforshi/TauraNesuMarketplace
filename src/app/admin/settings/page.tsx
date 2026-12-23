@@ -7,7 +7,7 @@ import styles from './settings.module.css';
 
 const FIELDS = [
   { key: 'contact_phone', label: 'Phone number', hint: 'Shown on the Contact page', placeholder: '0771234567' },
-  { key: 'whatsapp', label: 'WhatsApp number', hint: 'Footer icon, Contact page and the "Help me find a car" form', placeholder: '0771234567' },
+  { key: 'whatsapp', label: 'WhatsApp number', hint: 'Car enquiries, footer icon, Contact page and the "Help me find a car" form', placeholder: '0771234567' },
   { key: 'contact_email', label: 'Email', hint: 'Shown on the Contact page', placeholder: 'hello@example.co.zw' },
   { key: 'facebook_url', label: 'Facebook link', hint: 'Leave empty to hide the icon', placeholder: 'https://facebook.com/…' },
   { key: 'instagram_url', label: 'Instagram link', hint: 'Leave empty to hide the icon', placeholder: 'https://instagram.com/…' },
