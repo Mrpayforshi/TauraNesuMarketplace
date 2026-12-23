@@ -1,5 +1,6 @@
 'use client';
 
+import Link from 'next/link';
 import { useEffect, useState, useCallback, useMemo } from 'react';
 import { useParams, useRouter } from 'next/navigation';
 import { authFetch, clearAccessToken } from '@/lib/client-auth';
@@ -109,7 +110,7 @@ export default function AdminSubmissionViewPage() {
 
   return (
     <main className={styles.root}>
-      <a href="/admin/submissions" className={styles.backLink}>← Back to submissions</a>
+      <Link href="/admin/submissions" className={styles.backLink}>← Back to submissions</Link>
 
       {submission.status === 'rejected' && submission.rejection_reason && (
         <div className={styles.note}>Rejected: {submission.rejection_reason}</div>
