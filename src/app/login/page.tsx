@@ -9,6 +9,7 @@ import AuthShell from '@/components/auth/AuthShell';
 import PasswordLine, { PasswordLineHandle } from '@/components/auth/PasswordLine';
 import { setAccessToken } from '@/lib/client-auth';
 import { normalizeZimPhone } from '@/lib/phone-auth';
+import { safeNext } from '@/lib/buyer-phone';
 import styles from '@/components/auth/auth.module.css';
 
 // Set NEXT_PUBLIC_CONTACT_EMAIL in Vercel (Settings → Environment Variables).
@@ -25,6 +26,8 @@ function LoginForm() {
   // priority role happens to be.
   const portal = searchParams.get('portal');
   const isDealerPortal = portal === 'dealer';
+  // Set when a buyer was on a car and had to sign in first.
+  const next = safeNext(searchParams.get('next'));
 
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
@@ -121,7 +124,7 @@ function LoginForm() {
       await enter(
         isDealerPortal || data.role === 'dealer' ? '/dealer/dashboard'
           : data.role === 'admin' ? '/admin'
-          : '/listings'
+          : next ?? '/listings'
       );
     } catch {
       setError('Network error — please check your connection.');
@@ -151,7 +154,7 @@ function LoginForm() {
         <>
           <Link href="/login?portal=dealer" className={styles.link}>Sign in as a dealer</Link>
           <br />
-          New to TauraNesu? <Link href="/signup" className={styles.link}>Create an account</Link>
+          New to TauraNesu? <Link href={next ? `/signup?next=${encodeURIComponent(next)}` : '/signup'} className={styles.link}>Create an account</Link>
         </>
       )}
     >
