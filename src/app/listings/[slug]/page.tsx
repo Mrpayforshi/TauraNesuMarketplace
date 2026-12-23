@@ -3,6 +3,8 @@ import Link from 'next/link';
 import { createServerClient } from '@/lib/supabase';
 import Navbar from '@/components/Navbar';
 import ListingGallery from './ListingGallery';
+import ViewCounter from './ViewCounter';
+import { getPublicContacts } from '@/lib/public-contacts';
 import styles from './listing.module.css';
 
 export const dynamic = 'force-dynamic';
@@ -23,7 +25,7 @@ async function getListing(slug: string) {
       trade_in_available, trade_in_notes, trade_in_min_year,
       trade_in_max_mileage_km, trade_in_accepted_body_types,
       listing_images ( image_url, display_order ),
-      dealers ( id, name, phone, city )
+      dealer_id
     `)
     .eq('slug', slug)
     .eq('status', 'active')
@@ -48,7 +50,7 @@ export default async function ListingDetailPage({ params }: { params: { slug: st
   if (!listing) notFound();
 
   const related = await getRelated(listing.make, listing.slug);
-  const dealer = Array.isArray(listing.dealers) ? listing.dealers[0] : listing.dealers;
+  const contact = (await getPublicContacts([listing.dealer_id]))[listing.dealer_id];
 
   const images: string[] = Array.isArray(listing.listing_images) && listing.listing_images.length > 0
     ? [...(listing.listing_images as ListingImage[])]
@@ -56,7 +58,7 @@ export default async function ListingDetailPage({ params }: { params: { slug: st
         .map(img => img.image_url)
     : [];
 
-  const phone = dealer?.phone?.replace(/\D/g, '') || '';
+  const phone = contact?.whatsapp || '';
   const listingLabel = `${listing.make} ${listing.model} ${listing.year}`;
 
   const specs = [
@@ -81,6 +83,7 @@ export default async function ListingDetailPage({ params }: { params: { slug: st
   return (
     <>
       <Navbar />
+      <ViewCounter slug={params.slug} />
       <main className={styles.root}>
         <div className={styles.container}>
 
@@ -167,8 +170,8 @@ export default async function ListingDetailPage({ params }: { params: { slug: st
                       WhatsApp Dealer
                     </a>
                   ) : null}
-                  {dealer?.phone && (
-                    <a href={`tel:${dealer.phone}`} className={styles.callBtn}>
+                  {contact?.phone && (
+                    <a href={`tel:${contact.phone}`} className={styles.callBtn}>
                       <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
                         <path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07A19.5 19.5 0 0 1 4.69 12 19.79 19.79 0 0 1 1.61 3.39 2 2 0 0 1 3.6 1.21h3a2 2 0 0 1 2 1.72c.127.96.361 1.903.7 2.81a2 2 0 0 1-.45 2.11L7.91 8.91a16 16 0 0 0 6 6l.91-.91a2 2 0 0 1 2.11-.45c.907.339 1.85.573 2.81.7A2 2 0 0 1 22 16.92z"/>
                       </svg>
@@ -177,19 +180,8 @@ export default async function ListingDetailPage({ params }: { params: { slug: st
                   )}
                 </div>
 
-                {/* Dealer card */}
-                {dealer && (
-                  <div className={styles.dealerCard}>
-                    <div className={styles.dealerHeader}>
-                      <div className={styles.dealerLogoPlaceholder}>
-                        {dealer.name?.charAt(0) || 'D'}
-                      </div>
-                      <div>
-                        <p className={styles.dealerName}>{dealer.name}</p>
-                        {dealer.city && <p className={styles.dealerLocation}>{dealer.city}</p>}
-                      </div>
-                    </div>
-                  </div>
+                {contact?.city && (
+                  <p className={styles.dealerLocation}>Located in {contact.city}</p>
                 )}
 
                 {/* Safety note */}
