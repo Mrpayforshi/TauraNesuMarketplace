@@ -9,7 +9,7 @@ import styles from './FaqSection.module.css';
 const FAQS: { q: string; a: string }[] = [
   {
     q: 'What is TauraNesu?',
-    a: 'TauraNesu is a car marketplace for Zimbabwe. Verified dealers list their cars in one place, so you can compare them side by side and contact the dealer directly. You can also sell your car through us.',
+    a: 'TauraNesu is a car marketplace for Zimbabwe. Verified dealers list their cars in one place, so you can compare them side by side and enquire through us. You can also sell your car through us.',
   },
   {
     q: 'What does TauraNesu do?',
@@ -17,7 +17,7 @@ const FAQS: { q: string; a: string }[] = [
   },
   {
     q: 'How do I buy a car?',
-    a: 'Browse all cars, or search by make, model or body type, then tap WhatsApp on a listing to talk to the dealer directly. If you would rather not search, use "Find me a car" at the top of this page and tell us what you need.',
+    a: 'Browse all cars, or search by make, model or body type, then tap Enquire on WhatsApp. You will need a free account, and we arrange the viewing with the dealer. If you would rather not search, use "Find me a car" at the top of this page and tell us what you need.',
   },
   {
     q: 'How do I sell my car?',
@@ -30,16 +30,16 @@ const FAQS: { q: string; a: string }[] = [
   {
     // CONFIRM: how dealers are verified (what checks, who does them)
     q: 'Are the dealers verified?',
-    a: 'Yes. Dealers are checked by TauraNesu before they are shown as a verified dealer, and every listing shows which dealer it belongs to.',
+    a: 'Yes. Dealers are checked by TauraNesu before they are shown as a verified dealer.',
   },
   {
     // CONFIRM: whether sellers pay anything, and any dealer fees
     q: 'Does it cost anything to use?',
-    a: 'Browsing is free and you do not need an account. Dealers can list their stock for free.',
+    a: 'Browsing is free and you do not need an account. You only sign up when you want to enquire about a car. Dealers can list their stock for free.',
   },
   {
-    q: 'How do I contact a dealer or TauraNesu?',
-    a: 'Tap the WhatsApp button on any listing to message that dealer directly. For help from the TauraNesu team, use "Find me a car" at the top of this page.',
+    q: 'How do I enquire about a car?',
+    a: 'Tap Enquire on WhatsApp on any listing. Your message to TauraNesu is already written; just press send. For other help, use "Find me a car" at the top of this page.',
   },
 ];
 
