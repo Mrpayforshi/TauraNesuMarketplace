@@ -10,6 +10,7 @@ interface Dealer {
   name: string;
   contact_name: string | null;
   phone: string | null;
+  whatsapp?: string | null;
   city: string | null;
   status: 'pending' | 'active' | 'suspended';
   subscription_tier: 'basic' | 'standard' | 'premium';
@@ -41,6 +42,7 @@ export default function AdminDealersPage() {
   const [editTier, setEditTier] = useState<string>('basic');
   const [editLimit, setEditLimit] = useState('');
   const [editNotes, setEditNotes] = useState('');
+  const [editContact, setEditContact] = useState({ name: '', contact_name: '', phone: '', whatsapp: '', city: '' });
   const [editError, setEditError] = useState('');
   const [editSaving, setEditSaving] = useState(false);
 
@@ -149,6 +151,13 @@ export default function AdminDealersPage() {
     setEditTier(dealer.subscription_tier);
     setEditLimit(String(dealer.listing_limit));
     setEditNotes(dealer.notes || '');
+    setEditContact({
+      name: dealer.name,
+      contact_name: dealer.contact_name || '',
+      phone: dealer.phone || '',
+      whatsapp: dealer.whatsapp || '',
+      city: dealer.city || '',
+    });
     setEditError('');
   }
 
@@ -166,6 +175,7 @@ export default function AdminDealersPage() {
         method: 'PATCH',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
+          ...editContact,
           subscription_tier: editTier,
           listing_limit: limitNum,
           notes: editNotes.trim() || null,
@@ -424,6 +434,25 @@ export default function AdminDealersPage() {
         <div className={styles.modalOverlay} onClick={() => !editSaving && setEditDealer(null)}>
           <div className={styles.modal} onClick={e => e.stopPropagation()}>
             <h2 className={styles.modalTitle}>Edit {editDealer.name}</h2>
+
+            {([
+              ['name', 'Dealer name'],
+              ['contact_name', 'Contact name'],
+              ['phone', 'Phone (call button)'],
+              ['whatsapp', 'WhatsApp (leave empty to use the phone number)'],
+              ['city', 'City'],
+            ] as const).map(([key, label]) => (
+              <div key={key} className={styles.modalField}>
+                <label className={styles.modalLabel} htmlFor={`edit-${key}`}>{label}</label>
+                <input
+                  id={`edit-${key}`}
+                  type="text"
+                  className={styles.modalInput}
+                  value={editContact[key]}
+                  onChange={e => setEditContact(c => ({ ...c, [key]: e.target.value }))}
+                />
+              </div>
+            ))}
 
             <div className={styles.modalField}>
               <label className={styles.modalLabel}>Subscription tier</label>
