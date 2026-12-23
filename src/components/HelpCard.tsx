@@ -5,7 +5,7 @@
  *
  * Renders an "or" divider and a card under the hero search. The card opens a short request form
  * (a centred modal on desktop, a bottom sheet on phones). Sending it opens WhatsApp with the
- * answers already written out, addressed to HELP_WHATSAPP. Nothing is stored on the server.
+ * answers already written out, addressed to the site WhatsApp number (Admin → Site settings). Nothing is stored on the server.
  */
 
 import { useEffect, useRef, useState } from 'react';
@@ -13,7 +13,6 @@ import type { FormEvent } from 'react';
 import styles from './HelpCard.module.css';
 
 /** WhatsApp number that receives "find me a car" requests. International format, digits only. */
-const HELP_WHATSAPP = '263771982479';
 
 const USES = ['Family', 'Work', 'Farm', 'City', 'Not sure'];
 const BUDGETS = [
@@ -25,7 +24,7 @@ const BUDGETS = [
   'Not sure yet',
 ];
 
-export default function HelpCard() {
+export default function HelpCard({ whatsapp }: { whatsapp: string }) {
   const dialogRef = useRef<HTMLDialogElement>(null);
   const [use, setUse] = useState('');
   const [budget, setBudget] = useState('');
@@ -76,7 +75,7 @@ export default function HelpCard() {
     if (location.trim()) lines.push(`Location: ${location.trim()}`);
     lines.push(`Name: ${name.trim()}`, `My WhatsApp: ${phone.trim()}`);
 
-    const url = `https://wa.me/${HELP_WHATSAPP}?text=${encodeURIComponent(lines.join('\n'))}`;
+    const url = `https://wa.me/${whatsapp}?text=${encodeURIComponent(lines.join('\n'))}`;
     window.open(url, '_blank', 'noopener,noreferrer');
     closeForm();
   }
