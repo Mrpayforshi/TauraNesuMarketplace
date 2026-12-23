@@ -1,5 +1,12 @@
 /** @type {import('next').NextConfig} */
 const nextConfig = {
+  // ── App-like navigation ──────────────────────────────────────────────────
+  // Keep screens already visited (seconds), so going back to one is instant
+  // instead of loading it again.
+  experimental: {
+    staleTimes: { dynamic: 180, static: 300 },
+  },
+
   // ── HTTP Security Headers ────────────────────────────────────────────────
   async headers() {
     return [
