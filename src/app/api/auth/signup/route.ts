@@ -1,5 +1,6 @@
 import { NextRequest } from 'next/server'
 import { createServerSupabaseClient, createAdminClient } from '@/lib/supabase'
+import { normalizeBuyerPhone } from '@/lib/buyer-phone'
 import { checkRateLimit, getClientIp, tooManyRequests } from '@/lib/rateLimit'
 
 export async function POST(req: NextRequest) {
@@ -21,8 +22,13 @@ export async function POST(req: NextRequest) {
   if (full_name !== undefined && (typeof full_name !== 'string' || full_name.trim().length === 0)) {
     return Response.json({ error: 'full_name must be a non-empty string' }, { status: 400 })
   }
-  if (phone !== undefined && typeof phone !== 'string') {
-    return Response.json({ error: 'phone must be a string' }, { status: 400 })
+  const buyerPhone = typeof phone === 'string' ? normalizeBuyerPhone(phone) : null
+  if (!buyerPhone) {
+    return Response.json({ error: 'Enter a valid phone number, e.g. 0771234567' }, { status: 400 })
+  }
+  // Reserved for dealer phone logins (see lib/phone-auth.ts).
+  if (email.trim().toLowerCase().endsWith('.tauranesu.internal')) {
+    return Response.json({ error: 'Valid email is required' }, { status: 400 })
   }
 
   // 5 sign-ups per hour per IP is plenty for a real person (or a shared
@@ -34,51 +40,38 @@ export async function POST(req: NextRequest) {
   })
   if (!limit.ok) return tooManyRequests(limit.retryAfterSec)
 
-  const supabase = createServerSupabaseClient()
+  // Buyers are signed in straight away so they can get back to the car they
+  // were looking at. TauraNesu checks who they are in the WhatsApp chat, so no
+  // email link is needed. The service-role client creates the account already
+  // confirmed, whatever the project's email-confirmation setting is.
+  const admin = createAdminClient()
+  const credentials = { email: email.trim().toLowerCase(), password }
 
-  const { data, error } = await supabase.auth.signUp({
-    email: email.trim().toLowerCase(),
-    password,
+  const { data: created, error: createError } = await admin.auth.admin.createUser({
+    ...credentials,
+    email_confirm: true,
   })
 
-  if (error) {
-    if (error.message.toLowerCase().includes('already registered')) {
+  if (createError || !created.user) {
+    if (createError && /already/i.test(createError.message)) {
       return Response.json({ error: 'An account with this email already exists' }, { status: 409 })
     }
-    return Response.json({ error: error.message }, { status: 400 })
+    return Response.json({ error: createError?.message ?? 'Signup failed — please try again' }, { status: 400 })
   }
 
-  if (!data.user) {
-    return Response.json({ error: 'Signup failed — please try again' }, { status: 500 })
+  // The id comes from the user just created, never from request input.
+  const updates: Record<string, string> = { phone: buyerPhone }
+  if (typeof full_name === 'string') updates.full_name = full_name.trim()
+  const { error: profileError } = await admin.from('users').update(updates).eq('id', created.user.id)
+  if (profileError) {
+    console.error('signup: failed to save profile fields', profileError.message)
   }
 
-  if (full_name || phone) {
-    const updates: Record<string, string> = {}
-    if (full_name && typeof full_name === 'string') updates.full_name = full_name.trim()
-    if (phone && typeof phone === 'string') updates.phone = phone.trim()
-
-    // Uses the service-role client on purpose. When email confirmation is
-    // switched on in Supabase, signUp() returns NO session, so a normal
-    // (RLS-bound) client has no identity and this update was being blocked
-    // silently — the person's name was lost with no error. The id comes from
-    // the user we just created, never from request input, so this is safe.
-    const admin = createAdminClient()
-    const { error: profileError } = await admin
-      .from('users')
-      .update(updates)
-      .eq('id', data.user.id)
-
-    if (profileError) {
-      console.error('signup: failed to save profile fields', profileError.message)
-    }
-  }
+  const { data } = await createServerSupabaseClient().auth.signInWithPassword(credentials)
 
   return Response.json(
     {
-      user: {
-        id: data.user.id,
-        email: data.user.email,
-      },
+      user: { id: created.user.id, email: created.user.email },
       session: data.session
         ? {
             access_token: data.session.access_token,
@@ -86,9 +79,7 @@ export async function POST(req: NextRequest) {
             expires_at: data.session.expires_at,
           }
         : null,
-      message: data.session
-        ? 'Account created successfully'
-        : 'Account created — please check your email to confirm your address',
+      message: data.session ? 'Account created successfully' : 'Account created — please sign in',
     },
     { status: 201 }
   )
