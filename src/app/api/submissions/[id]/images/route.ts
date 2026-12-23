@@ -1,5 +1,6 @@
 import { NextRequest, NextResponse } from 'next/server'
 import { createAdminClient } from '@/lib/supabase'
+import { checkRateLimit, getClientIp, tooManyRequests } from '@/lib/rateLimit'
 
 // ─── Config ────────────────────────────────────────────────────────────────
 
@@ -42,6 +43,10 @@ export async function POST(
     return err('Invalid submission ID')
   }
 
+  // Allows a few retries for each of the 3 submissions per hour.
+  const limit = await checkRateLimit(getClientIp(request), { prefix: 'submit-img', limit: 6, windowSec: 3600 })
+  if (!limit.ok) return tooManyRequests(limit.retryAfterSec)
+
   const supabase = createAdminClient()
 
   const { data: submission, error: fetchError } = await supabase
@@ -53,6 +58,12 @@ export async function POST(
   if (fetchError || !submission) {
     return err('Submission not found', 404)
   }
+
+  const { count: existing } = await supabase
+    .from('submission_images')
+    .select('*', { count: 'exact', head: true })
+    .eq('submission_id', submissionId)
+  if (existing) return err('Photos were already uploaded for this submission', 409)
 
   let formData: FormData
   try {
