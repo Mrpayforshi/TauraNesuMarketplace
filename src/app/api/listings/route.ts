@@ -1,5 +1,6 @@
 import { NextRequest, NextResponse } from 'next/server'
 import { createServerClient } from '@/lib/supabase'
+import { getPublicContacts } from '@/lib/public-contacts'
 export async function GET(req: NextRequest) {
   const { searchParams } = new URL(req.url)
  
@@ -23,7 +24,7 @@ export async function GET(req: NextRequest) {
       body_type, transmission, fuel_type, colour,
       is_special, status, primary_image_url, published_at,
       trade_in_available,
-      dealers ( name, phone, city )
+      dealer_id
     `, { count: 'exact' })
     .eq('status', 'active')
   // Filters
@@ -51,8 +52,9 @@ export async function GET(req: NextRequest) {
   if (error) {
     return NextResponse.json({ error: error.message }, { status: 500 })
   }
+  const contacts = await getPublicContacts((data ?? []).map(l => l.dealer_id))
   return NextResponse.json({
-    listings: data,
+    listings: (data ?? []).map(({ dealer_id, ...l }) => ({ ...l, contact: contacts[dealer_id] ?? null })),
     pagination: {
       page,
       limit,
