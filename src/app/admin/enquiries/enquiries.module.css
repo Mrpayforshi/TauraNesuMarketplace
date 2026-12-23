@@ -1,0 +1,29 @@
+.root { padding: 2rem 2.5rem; width: 100%; }
+.heading { font-family: 'Syne', sans-serif; font-weight: 800; font-size: 1.6rem; color: #fff; margin: 0; }
+.sub { color: rgba(255,255,255,0.55); margin: 0.25rem 0 1.5rem; font-size: 0.92rem; }
+.tabs { display: flex; flex-wrap: wrap; gap: 0.5rem; margin-bottom: 1.25rem; }
+.tab { background: var(--navy-2); border: 1px solid rgba(255,255,255,0.08); color: rgba(255,255,255,0.65); font: inherit; font-size: 0.83rem; font-weight: 600; padding: 0.45rem 0.9rem; border-radius: 999px; cursor: pointer; }
+.tabOn { border-color: var(--blue); color: #fff; }
+.list { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 0.6rem; }
+.item { background: var(--navy-2); border: 1px solid rgba(255,255,255,0.08); border-radius: var(--radius); }
+.row { display: flex; flex-wrap: wrap; align-items: center; gap: 0.75rem 1.5rem; width: 100%; padding: 0.9rem 1rem; background: none; border: 0; color: #fff; font: inherit; text-align: left; cursor: pointer; }
+.main, .meta { display: flex; flex-direction: column; gap: 0.15rem; }
+.main { flex: 1 1 220px; }
+.main span, .meta { color: rgba(255,255,255,0.6); font-size: 0.83rem; }
+.status { font-size: 0.75rem; font-weight: 700; padding: 0.25rem 0.65rem; border-radius: 999px; border: 1px solid var(--blue); color: var(--blue); white-space: nowrap; }
+.detail { border-top: 1px solid rgba(255,255,255,0.08); padding: 1rem; display: flex; flex-direction: column; gap: 0.85rem; }
+.detail > * { max-width: 520px; width: 100%; }
+.detail > .actions, .detail > .links { width: auto; }
+.links { display: flex; gap: 1.25rem; }
+.link { color: var(--blue); font-size: 0.87rem; font-weight: 600; }
+.label { display: flex; flex-direction: column; gap: 0.35rem; color: rgba(255,255,255,0.75); font-size: 0.82rem; font-weight: 600; }
+.input { background: var(--navy); border: 1px solid #334155; border-radius: 8px; color: #fff; font: inherit; font-size: 16px; padding: 0.6rem 0.75rem; }
+.actions { display: flex; flex-wrap: wrap; gap: 0.6rem; }
+.primary, .secondary { font: inherit; font-size: 0.87rem; font-weight: 700; padding: 0.6rem 1.1rem; border-radius: 8px; cursor: pointer; }
+.primary { background: var(--blue); color: var(--navy); border: 0; }
+.secondary { background: transparent; color: #fff; border: 1px solid rgba(255,255,255,0.25); }
+.off { opacity: 0.45; cursor: default; }
+.hint { margin: 0; font-size: 0.8rem; color: rgba(255,255,255,0.5); }
+.error { color: #fca5a5; }
+.empty { color: rgba(255,255,255,0.45); padding: 3rem 0; text-align: center; }
+@media (max-width: 640px) { .root { padding: 1.25rem 1rem; } }
