@@ -1,5 +1,6 @@
- import Link from 'next/link';
+import Link from 'next/link';
 import { createServerClient } from '@/lib/supabase';
+import { getPublicContacts } from '@/lib/public-contacts';
 import Navbar from '@/components/Navbar';
 import SoftForm from '@/components/SoftForm';
 import FilterSheet from '@/components/FilterSheet';
@@ -22,6 +23,7 @@ interface SearchParams {
   min_year?: string;
   max_year?: string;
   trade_in?: string;
+  specials?: string;
   page?: string;
 }
 
@@ -33,7 +35,7 @@ async function getListings(params: SearchParams) {
 
   let query = supabase
     .from('listings')
-    .select('id,make,model,year,price_usd,body_type,slug,primary_image_url,mileage_km,transmission,fuel_type,trade_in_available,dealers(name)', { count: 'exact' })
+    .select('id,make,model,year,price_usd,body_type,slug,primary_image_url,mileage_km,transmission,fuel_type,trade_in_available,dealer_id', { count: 'exact' })
     .eq('status', 'active');
 
   if (params.q) {
@@ -47,6 +49,8 @@ async function getListings(params: SearchParams) {
   if (params.max_year) query = query.lte('year', parseInt(params.max_year));
   if (params.trade_in === 'true') query = query.eq('trade_in_available', true);
 
+  if (params.specials === 'true') query = query.eq('is_special', true);
+
   query = query.order('created_at', { ascending: false }).range(from, to);
 
   const { data, count } = await query;
@@ -55,6 +59,7 @@ async function getListings(params: SearchParams) {
 
 export default async function ListingsPage({ searchParams }: { searchParams: SearchParams }) {
   const { listings, total, page, totalPages } = await getListings(searchParams);
+  const contacts = await getPublicContacts(listings.map((l: any) => l.dealer_id));
 
   const buildUrl = (overrides: Record<string, string>) => {
     const params = new URLSearchParams();
@@ -76,6 +81,7 @@ export default async function ListingsPage({ searchParams }: { searchParams: Sea
       key: 'year',
     },
     searchParams.trade_in === 'true' && { label: 'Trade-in accepted', key: 'trade_in' },
+    searchParams.specials === 'true' && { label: 'Car specials', key: 'specials' },
   ].filter(Boolean) as { label: string; key: string }[];
 
   // The search text lives in the top search bar, so it isn't counted on the Filters button.
@@ -242,7 +248,7 @@ export default async function ListingsPage({ searchParams }: { searchParams: Sea
               ) : (
                 <div className={styles.grid}>
                   {listings.map((listing: any) => {
-                    const dealer = Array.isArray(listing.dealers) ? listing.dealers[0] : listing.dealers;
+                    const contact = contacts[(listing as any).dealer_id];
                     const firstImg = listing.primary_image_url || null;
                     return (
                       <Link key={listing.id} href={`/listings/${listing.slug}`} className={styles.card}>
@@ -266,7 +272,7 @@ export default async function ListingsPage({ searchParams }: { searchParams: Sea
                           <p className={styles.cardTitle}>{listing.make} {listing.model}</p>
                           <p className={styles.cardSub}>{listing.year}{listing.mileage_km ? ` · ${listing.mileage_km.toLocaleString()} km` : ''}{listing.transmission ? ` · ${listing.transmission}` : ''}</p>
                           <p className={styles.cardPrice}>${listing.price_usd?.toLocaleString()}</p>
-                          <p className={styles.cardDealer}>{dealer?.name || 'TauraNesu Dealer'}</p>
+                          {contact?.city && <p className={styles.cardDealer}>{contact.city}</p>}
                         </div>
                       </Link>
                     );
