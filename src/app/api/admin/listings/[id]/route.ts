@@ -25,7 +25,7 @@ export async function GET(
       .select(
         `
         *,
-        dealers ( id, name ),
+        dealers ( id, name, city ),
         listing_images (
           id,
           image_url,
