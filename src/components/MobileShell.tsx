@@ -7,7 +7,7 @@
  *   - a compact top bar (logo on tab screens, back arrow + title on pushed screens)
  *   - a bottom tab bar on the two tab screens (Home, Browse)
  *   - a slide-in transition between screens
- *   - a thin progress bar for any navigation, with instant feedback on tap
+ *   - a thin progress bar, only when a navigation is slow
  *   - a "More" bottom sheet (sign in, dealer portal, legal, install app)
  *
  * On desktop none of the bars render and nothing changes, so the desktop site
@@ -17,6 +17,7 @@
 import Link from 'next/link';
 import { Suspense, useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { usePathname, useRouter, useSearchParams } from 'next/navigation';
+import { PrefetchKind } from 'next/dist/client/components/router-reducer/router-reducer-types';
 import { IconCar } from '@/components/icons';
 import styles from './MobileShell.module.css';
 
@@ -93,6 +94,9 @@ const G = {
   download: ['M12 4v11', 'm7 11 5 5 5-5', 'M5 20h14'],
 };
 
+/* Navigations quicker than this show no loading state at all. */
+const SLOW_NAV_MS = 500;
+
 /* ── navigation progress bar ─────────────────────────────────────────────── */
 
 function NavProgress() {
@@ -116,12 +120,16 @@ function NavProgress() {
 
   const start = useCallback(() => {
     clearAll();
-    document.documentElement.dataset.navLoading = '1';
-    setVisible(true);
-    setPct(12);
-    tick.current = window.setInterval(() => {
-      setPct(p => (p < 88 ? p + (90 - p) * 0.1 : p));
-    }, 250);
+    setVisible(false);
+    setPct(0);
+    timers.current.push(window.setTimeout(() => {
+      document.documentElement.dataset.navLoading = '1';
+      setVisible(true);
+      setPct(12);
+      tick.current = window.setInterval(() => {
+        setPct(p => (p < 88 ? p + (90 - p) * 0.1 : p));
+      }, 250);
+    }, SLOW_NAV_MS));
     // Safety net: never leave the bar hanging if a navigation never lands.
     timers.current.push(window.setTimeout(() => finishRef.current(), 12000));
   }, [clearAll]);
@@ -129,7 +137,8 @@ function NavProgress() {
   const finish = useCallback(() => {
     clearAll();
     delete document.documentElement.dataset.navLoading;
-    setPct(100);
+    // A bar that never appeared stays hidden.
+    setPct(p => (p > 0 ? 100 : 0));
     timers.current.push(window.setTimeout(() => setVisible(false), 220));
     timers.current.push(window.setTimeout(() => setPct(0), 520));
   }, [clearAll]);
@@ -198,6 +207,19 @@ export default function MobileShell({ children }: { children: React.ReactNode })
 
   const off = pathname.startsWith('/admin') || pathname.startsWith('/dealer');
   const isRoot = pathname === '/' || pathname === '/listings';
+
+  /* Phones: fetch the two tab screens in the background, so tapping them is instant.
+     Done here because <Link prefetch> is ignored once any other link to the same
+     page has been preloaded. */
+  useEffect(() => {
+    if (off || !window.matchMedia('(max-width: 768px)').matches) return;
+    const t = window.setTimeout(() => {
+      for (const href of ['/', '/listings']) {
+        if (href !== pathname) router.prefetch(href, { kind: PrefetchKind.FULL });
+      }
+    }, 1200);
+    return () => window.clearTimeout(t);
+  }, [pathname, off, router]);
 
   /* More sheet */
   const [moreOpen, setMoreOpen] = useState(false);
