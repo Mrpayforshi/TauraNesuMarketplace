@@ -1,6 +1,6 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { getDealerFromRequest } from '@/lib/dealer-auth';
-import { createServerSupabaseClient } from '@/lib/supabase';
+import { createServerSupabaseClient, createAdminClient } from '@/lib/supabase';
 
 /**
  * GET handler: Fetch dealer analytics
@@ -81,10 +81,22 @@ export async function GET(request: NextRequest) {
       );
     }
 
-    // TODO: implement view tracking post-launch
+    // Views in the period. listing_views has no policies, so read it with the
+    // service role, limited to the ids this dealer's own query returned above.
+    const views: Record<string, number> = {};
+    const ids = (listings || []).map((l) => l.id);
+    if (ids.length > 0) {
+      const { data: rows, error: viewsError } = await createAdminClient()
+        .from('listing_views')
+        .select('listing_id, views')
+        .in('listing_id', ids)
+        .gte('day', startDateISO.slice(0, 10));
+      if (viewsError) console.error('Error fetching views:', viewsError);
+      for (const r of rows || []) views[r.listing_id] = (views[r.listing_id] || 0) + r.views;
+    }
     const listingsWithViews = (listings || []).map((listing) => ({
       ...listing,
-      view_count: 0,
+      view_count: views[listing.id] || 0,
     }));
 
     // Step 3c: Get leads received count (within the period)
