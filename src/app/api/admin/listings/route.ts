@@ -20,8 +20,9 @@ export async function GET(request: NextRequest) {
     let query = supabase
       .from('listings')
       .select(`
-        id, make, model, year, price_usd, status, created_at, primary_image_url,
-        dealers ( id, name )
+        id, make, model, year, price_usd, status, created_at, primary_image_url, is_special,
+        dealers ( id, name ),
+        listing_views ( views )
       `)
       .order('created_at', { ascending: false });
 
@@ -35,7 +36,12 @@ export async function GET(request: NextRequest) {
       return NextResponse.json({ error: 'Failed to fetch listings' }, { status: 500 });
     }
 
-    return NextResponse.json({ listings: data ?? [] });
+    return NextResponse.json({
+      listings: (data ?? []).map(({ listing_views, ...l }) => ({
+        ...l,
+        view_count: (listing_views ?? []).reduce((sum, v) => sum + v.views, 0),
+      })),
+    });
   } catch (error) {
     console.error('Admin listings GET error:', error);
     return NextResponse.json({ error: 'Internal server error' }, { status: 500 });
