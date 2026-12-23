@@ -395,6 +395,13 @@ export default function MobileShell({ children }: { children: React.ReactNode })
             </Link>
           </li>
           <li>
+            <Link href="/contact" className={styles.row} onClick={() => setMoreOpen(false)}>
+              <span className={styles.rowIcon}><SolidGlyph d={S.doc} size={20} /></span>
+              Contact us
+              <span className={styles.rowChevron}><Glyph paths={G.chevron} size={18} /></span>
+            </Link>
+          </li>
+          <li>
             <Link href="/terms" className={styles.row} onClick={() => setMoreOpen(false)}>
               <span className={styles.rowIcon}><SolidGlyph d={S.doc} size={20} /></span>
               Terms of Use
