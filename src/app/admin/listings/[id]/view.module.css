@@ -114,3 +114,14 @@
 .cancelBtn:hover:not(:disabled) {
   background: rgba(148, 163, 184, 0.1);
 }
+
+.postBtn {
+  padding: 0.6rem 1.1rem;
+  border-radius: 8px;
+  background: var(--blue);
+  border: none;
+  color: var(--navy);
+  font-size: 0.85rem;
+  font-weight: 600;
+  cursor: pointer;
+}
