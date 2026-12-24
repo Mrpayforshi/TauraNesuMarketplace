@@ -259,3 +259,13 @@
   .enterBack { animation: none !important; }
   .sheet, .backdrop, .progressBar { transition: none !important; }
 }
+
+/* ── Admin and dealer areas (their bars live in PortalBars) ── */
+@media (min-width: 769px) {
+  .admin, .dealer { padding-top: env(safe-area-inset-top, 0px); }
+}
+@media (max-width: 768px) {
+  .dealer { padding-bottom: calc(62px + env(safe-area-inset-bottom, 0px)); }
+  .dealer :global(nav[data-site-nav]),
+  .dealer :global([data-dealer-nav]) { display: none; }
+}
