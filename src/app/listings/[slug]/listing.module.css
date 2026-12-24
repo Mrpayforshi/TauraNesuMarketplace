@@ -648,3 +648,9 @@
   .relatedGrid { grid-template-columns: repeat(auto-fill, minmax(140px, 1fr)); gap: 12px; }
   .relatedImgWrap { height: 100px; }
 }
+
+/* Phones: the Enquire button lives in the pinned bottom bar (StickyEnquire). */
+@media (max-width: 768px) {
+  .ctaStack { display: none; }
+  .root { padding-bottom: calc(96px + env(safe-area-inset-bottom, 0px)); }
+}
