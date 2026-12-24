@@ -116,16 +116,8 @@
 }
 
 @media (max-width: 768px) {
+  /* The sidebar is replaced by the phone app bars (PortalBars). */
   .shell { flex-direction: column; }
-  .sidebar {
-    width: 100%;
-    height: auto;
-    position: static;
-    flex-direction: row;
-    align-items: center;
-    overflow-x: auto;
-  }
-  .brand { display: none; }
-  .nav { flex-direction: row; flex: 1; }
-  .logoutBtn { border-top: none; margin-top: 0; padding-top: 0.65rem; }
+  .sidebar { display: none; }
+  .main { padding-bottom: calc(62px + env(safe-area-inset-bottom, 0px)); }
 }
