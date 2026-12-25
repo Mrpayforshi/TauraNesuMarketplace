@@ -582,3 +582,8 @@
 @media (max-width: 400px) {
   .previewGrid { grid-template-columns: repeat(2, 1fr); }
 }
+
+/* Phones: the app bar is part of the page, so no spacer is needed. */
+@media (max-width: 768px) {
+  .root { padding-top: 0; }
+}
