@@ -1,4 +1,4 @@
-'use client';
+ 'use client';
 
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
@@ -14,7 +14,7 @@ export default function DealerNav() {
   const pathname = usePathname() ?? '';
 
   return (
-    <div className={styles.bar}>
+    <div className={styles.bar} data-dealer-nav="">
       <nav className={styles.inner} aria-label="Dealer portal">
         {TABS.map((t) => {
           // Listing pages (/dealer/listings/...) belong to the Inventory tab
