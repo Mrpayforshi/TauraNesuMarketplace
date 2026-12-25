@@ -4,6 +4,7 @@ import { useState } from 'react';
 import Link from 'next/link';
 import { usePathname, useRouter } from 'next/navigation';
 import { clearAccessToken } from '@/lib/client-auth';
+import PortalBars from '@/components/PortalBars';
 import styles from './admin-layout.module.css';
 
 const NAV_ITEMS = [
@@ -81,6 +82,7 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
 
   return (
     <div className={styles.shell}>
+      <PortalBars area="admin" />
       <aside className={styles.sidebar}>
         <div className={styles.brand}>
           <Link href="/" className={styles.logo}>TauraNesu</Link>
