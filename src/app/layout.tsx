@@ -1,4 +1,14 @@
 import type { Metadata, Viewport } from 'next'
+// Fonts are served from our own site: the Content-Security-Policy blocks Google Fonts.
+import '@fontsource/syne/400.css'
+import '@fontsource/syne/500.css'
+import '@fontsource/syne/600.css'
+import '@fontsource/syne/700.css'
+import '@fontsource/syne/800.css'
+import '@fontsource/dm-sans/300.css'
+import '@fontsource/dm-sans/400.css'
+import '@fontsource/dm-sans/500.css'
+import '@fontsource/dm-sans/600.css'
 import './globals.css'
 import MobileShell from '@/components/MobileShell'
 
@@ -32,13 +42,6 @@ export const viewport: Viewport = {
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
     <html lang="en">
-      <head>
-        <link rel="preconnect" href="https://fonts.googleapis.com" />
-        <link
-          href="https://fonts.googleapis.com/css2?family=Syne:wght@400;500;600;700;800&family=DM+Sans:wght@300;400;500;600&display=swap"
-          rel="stylesheet"
-        />
-      </head>
       <body>
         <MobileShell>{children}</MobileShell>
       </body>
