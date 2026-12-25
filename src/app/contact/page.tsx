@@ -16,7 +16,7 @@ export default async function ContactPage() {
     <>
       <Navbar />
       <main className={styles.root}>
-        <div className={styles.container}>
+        <div className={styles.wrap}>
           <h1 className={styles.title}>Contact us</h1>
           {s.whatsapp && (
             <p className={styles.p}>WhatsApp: <a className={styles.link} href={`https://wa.me/${waDigits(s.whatsapp)}`} target="_blank" rel="noopener noreferrer">{s.whatsapp}</a></p>
