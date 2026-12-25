@@ -11,7 +11,7 @@
  *   - a "More" bottom sheet (sign in, dealer portal, legal, install app)
  *
  * On desktop none of the bars render and nothing changes, so the desktop site
- * is untouched. Admin and dealer areas are left alone entirely.
+ * is untouched. Admin and dealer areas get their own bars (see PortalBars).
  */
 
 import Link from 'next/link';
@@ -19,6 +19,7 @@ import { Suspense, useCallback, useEffect, useMemo, useRef, useState } from 'rea
 import { usePathname, useRouter, useSearchParams } from 'next/navigation';
 import { PrefetchKind } from 'next/dist/client/components/router-reducer/router-reducer-types';
 import { IconCar } from '@/components/icons';
+import PortalBars from '@/components/PortalBars';
 import styles from './MobileShell.module.css';
 
 /* ── helpers ─────────────────────────────────────────────────────────────── */
@@ -31,6 +32,7 @@ function screenTitle(p: string): string {
   if (p.startsWith('/login')) return 'Sign in';
   if (p.startsWith('/forgot-password')) return 'Forgot password';
   if (p.startsWith('/reset-password')) return 'New password';
+  if (p.startsWith('/contact')) return 'Contact';
   if (p.startsWith('/terms')) return 'Terms of Use';
   if (p.startsWith('/privacy')) return 'Privacy Policy';
   return 'TauraNesu';
@@ -303,8 +305,10 @@ export default function MobileShell({ children }: { children: React.ReactNode })
 
   if (off) {
     // Admin / dealer screens keep their own layout; just clear the notch when installed.
+    const dealer = pathname.startsWith('/dealer');
     return (
-      <div style={{ paddingTop: 'env(safe-area-inset-top, 0px)' }}>
+      <div className={dealer ? styles.dealer : styles.admin}>
+        {dealer && <PortalBars area="dealer" />}
         {children}
         <Suspense fallback={null}>
           <NavProgress />
