@@ -309,21 +309,21 @@ function SubmissionRow({
           <div className={styles.sellerName}>{s.seller_name}</div>
           <div className={styles.muted}>{s.seller_city}</div>
         </td>
-        <td className={styles.vehicleName}>
+        <td data-label="Vehicle" className={styles.vehicleName}>
           {s.year} {s.make} {s.model}
         </td>
-        <td>
+        <td data-label="Intent">
           <span className={styles.intentBadge} data-intent={s.intent ?? 'sell'}>
             {intentLabel(s.intent)}
           </span>
         </td>
-        <td className={styles.price}>{valuationDisplay}</td>
-        <td>
+        <td data-label="Valuation" className={styles.price}>{valuationDisplay}</td>
+        <td data-label="Status">
           <span className={styles.statusBadge} data-status={s.status}>
             {s.status.replace('_', ' ')}
           </span>
         </td>
-        <td className={styles.muted}>{formatDate(s.created_at)}</td>
+        <td data-label="Created" className={styles.muted}>{formatDate(s.created_at)}</td>
         <td onClick={(e) => e.stopPropagation()}>
           <div className={styles.actionsCell}>
             <Link
