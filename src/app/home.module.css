@@ -406,8 +406,8 @@
 
 .listingsGrid {
   display: grid;
-  grid-template-columns: repeat(6, 1fr);
-  gap: 16px;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 20px;
 }
 
 .emptyState {
@@ -418,97 +418,8 @@
   font-size: 0.9rem;
 }
 
-.listingCard {
-  background: rgba(255,255,255,0.04);
-  border: 1px solid rgba(255,255,255,0.08);
-  border-radius: var(--radius-lg);
-  overflow: hidden;
-  display: flex;
-  flex-direction: column;
-  transition: border-color 0.2s, transform 0.2s;
-}
-.listingCard:hover {
-  border-color: rgba(255,255,255,0.18);
-  transform: translateY(-3px);
-}
-
-.listingImgWrap {
-  position: relative;
-  width: 100%;
-  aspect-ratio: 4/3;
-  display: block;
-  overflow: hidden;
-  background: rgba(255,255,255,0.04);
-}
-
-.listingImg {
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
-}
-
-.listingImgPlaceholder {
-  width: 100%;
-  height: 100%;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-}
-
-.bodyBadge {
-  position: absolute;
-  top: 10px;
-  left: 10px;
-  z-index: 2;
-  background: rgba(15,23,42,0.85);
-  color: #fff;
-  font-size: 0.7rem;
-  font-weight: 600;
-  padding: 3px 8px;
-  border-radius: 4px;
-  text-transform: capitalize;
-  backdrop-filter: blur(4px);
-}
-
-.listingBody {
-  padding: 12px 14px;
-  flex: 1;
-}
-
-.listingTitle {
-  font-size: 0.875rem;
-  font-weight: 600;
-  color: #fff;
-  margin-bottom: 4px;
-}
-
-.listingPrice {
-  font-family: 'Syne', sans-serif;
-  font-weight: 800;
-  font-size: 1rem;
-  color: #fff;
-  margin-bottom: 2px;
-}
-
-.listingDealer {
-  font-size: 0.75rem;
-  color: rgba(255,255,255,0.4);
-}
-
-.waBtn {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  gap: 8px;
-  background: #16a34a;
-  color: #fff;
-  font-size: 0.8rem;
-  font-weight: 600;
-  padding: 10px;
-  text-decoration: none;
-  transition: background 0.15s;
-}
-.waBtn:hover { background: #15803d; }
+/* Each slot stretches its card so a row lines up. */
+.listingSlot { display: grid; }
 
 /* ── BROWSE BY BODY TYPE ── */
 .bodyTypeSection {
@@ -780,21 +691,6 @@
   color: rgba(255,255,255,0.45);
 }
 
-/* ── TRADE-IN BADGE (homepage listing card) ── */
-.tradeBadge {
-  position: absolute;
-  top: 10px;
-  right: 10px;
-  z-index: 2;
-  background: rgba(34, 197, 94, 0.9);
-  color: #fff;
-  font-size: 0.7rem;
-  font-weight: 600;
-  padding: 3px 8px;
-  border-radius: 4px;
-  letter-spacing: 0.02em;
-}
-
 /* ============================================================
    RESPONSIVE — added
    ============================================================ */
@@ -809,8 +705,8 @@
   .pathCta { padding-top: 6px; margin-top: 4px; }
   .statItem { padding: 0 32px; }
 
+  .listingsGrid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .budgetGrid { grid-template-columns: repeat(3, 1fr); }
-  .listingsGrid { grid-template-columns: repeat(3, 1fr); }
   .bodyTypeGrid { grid-template-columns: repeat(3, 1fr); }
 
   .sellBanner {
@@ -908,7 +804,7 @@
     scroll-snap-align: start;
   }
   .budgetCard { width: 40%; }
-  .listingCard { width: 66%; }
+  .listingSlot { width: 84%; max-width: 340px; }
   .bodyTypeGrid { margin-top: 16px; }
   .bodyTypeCard { width: 38%; padding: 14px 10px; gap: 8px; }
   .emptyState { width: 100%; }
