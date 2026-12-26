@@ -527,59 +527,8 @@
 
 .relatedGrid {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+  grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
   gap: 16px;
-}
-
-.relatedCard {
-  background: var(--navy-2);
-  border: 1px solid rgba(255,255,255,0.07);
-  border-radius: 12px;
-  overflow: hidden;
-  transition: transform 0.2s, border-color 0.2s;
-}
-
-.relatedCard:hover {
-  transform: translateY(-2px);
-  border-color: rgba(26,86,219,0.4);
-}
-
-.relatedImgWrap {
-  height: 140px;
-  background: rgba(255,255,255,0.03);
-  overflow: hidden;
-}
-
-.relatedImg {
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
-  transition: transform 0.3s;
-}
-
-.relatedCard:hover .relatedImg { transform: scale(1.04); }
-
-.relatedImgPlaceholder {
-  width: 100%;
-  height: 100%;
-  background: rgba(255,255,255,0.02);
-}
-
-.relatedBody {
-  padding: 12px 14px;
-}
-
-.relatedName {
-  font-size: 0.88rem;
-  font-weight: 600;
-  color: #fff;
-  margin-bottom: 4px;
-}
-
-.relatedPrice {
-  font-size: 0.9rem;
-  font-weight: 700;
-  color: rgba(255,255,255,0.7);
 }
 
 /* ── TRADE-IN ── */
@@ -645,8 +594,6 @@
   .price { font-size: 1.6rem; }
 
   .related { margin-top: 36px; padding-top: 28px; }
-  .relatedGrid { grid-template-columns: repeat(auto-fill, minmax(140px, 1fr)); gap: 12px; }
-  .relatedImgWrap { height: 100px; }
 }
 
 /* Phones: the Enquire button lives in the pinned bottom bar (StickyEnquire). */
