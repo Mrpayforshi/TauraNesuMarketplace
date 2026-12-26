@@ -1,7 +1,0 @@
-.root { min-height: 70vh; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 12px; padding: 48px 24px; text-align: center; background: var(--navy); color: rgba(255,255,255,0.65); }
-.code { font-family: 'Syne', sans-serif; font-weight: 800; font-size: 4rem; line-height: 1; color: var(--blue); }
-.title { color: #fff; font-size: 1.5rem; }
-.text { max-width: 320px; }
-.button { margin-top: 12px; padding: 13px 28px; border-radius: 12px; background: var(--blue); color: var(--navy); font-weight: 700; }
-.link { padding: 10px; color: rgba(255,255,255,0.6); font-size: 0.9rem; }
-@media (max-width: 768px) { .root { min-height: calc(100vh - 52px); min-height: calc(100dvh - 52px); } }
