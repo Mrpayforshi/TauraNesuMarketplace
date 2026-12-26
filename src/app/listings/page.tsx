@@ -126,7 +126,7 @@ export default async function ListingsPage({ searchParams }: { searchParams: Sea
                   name="q"
                   type="text"
                   defaultValue={searchParams.q || ''}
-                  placeholder="Search make, model, keyword…"
+                  placeholder="Search cars…"
                   className={styles.searchInput}
                 />
                 <button type="submit" className={styles.searchBtn}>Search</button>
