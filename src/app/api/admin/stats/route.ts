@@ -18,7 +18,7 @@ export async function GET(request: NextRequest) {
     const [dealers, listings, submissions, transactions] = await Promise.all([
       supabase.from('dealers').select('*', { count: 'exact', head: true }),
       supabase.from('listings').select('*', { count: 'exact', head: true }),
-      supabase.from('sell_submissions').select('*', { count: 'exact', head: true }),
+      supabase.from('submissions').select('*', { count: 'exact', head: true }),
       supabase.from('transactions').select('*', { count: 'exact', head: true }),
     ]);
 
