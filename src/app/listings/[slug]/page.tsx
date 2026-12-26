@@ -1,4 +1,4 @@
-import type { Metadata } from 'next';
+ import type { Metadata } from 'next';
 import { notFound } from 'next/navigation';
 import Link from 'next/link';
 import { createServerClient } from '@/lib/supabase';
@@ -7,6 +7,7 @@ import ListingGallery from './ListingGallery';
 import ViewCounter from './ViewCounter';
 import { getPublicContacts } from '@/lib/public-contacts';
 import EnquireButton from '@/components/EnquireButton';
+import StickyEnquire from '@/components/StickyEnquire';
 import { siteUrl } from '@/lib/site-url';
 import styles from './listing.module.css';
 
@@ -255,6 +256,11 @@ export default async function ListingDetailPage({ params }: { params: { slug: st
           )}
         </div>
       </main>
+      <StickyEnquire
+        listingId={listing.id}
+        slug={params.slug}
+        price={`$${listing.price_usd?.toLocaleString()}`}
+      />
     </>
   );
 }
