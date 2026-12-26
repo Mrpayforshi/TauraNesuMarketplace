@@ -1,9 +1,10 @@
- import Link from 'next/link';
+import Link from 'next/link';
 import { createServerClient } from '@/lib/supabase';
 import { getPublicContacts } from '@/lib/public-contacts';
 import Navbar from '@/components/Navbar';
 import SoftForm from '@/components/SoftForm';
 import FilterSheet from '@/components/FilterSheet';
+import CarCard from '@/components/CarCard';
 import styles from './listings.module.css';
 
 export const dynamic = 'force-dynamic';
@@ -247,60 +248,9 @@ export default async function ListingsPage({ searchParams }: { searchParams: Sea
                 </div>
               ) : (
                 <div className={styles.grid}>
-                  {listings.map((listing: any) => {
-                    const contact = contacts[(listing as any).dealer_id];
-                    const firstImg = listing.primary_image_url || null;
-                    return (
-                      <Link key={listing.id} href={`/listings/${listing.slug}`} className={styles.card}>
-                        <div className={styles.cardBrand}>
-                          <img src="/brand/tauranesu-logo.svg" alt="TauraNesu" />
-                        </div>
-                        <div className={styles.cardImgWrap}>
-                          {listing.body_type && <span className={styles.cardBadge}>{listing.body_type}</span>}
-                          {listing.trade_in_available && <span className={styles.tradeBadge}>Trade-in OK</span>}
-                          {firstImg ? (
-                            <img src={firstImg} alt={`${listing.make} ${listing.model}`} className={styles.cardImg} />
-                          ) : (
-                            <div className={styles.cardImgPlaceholder}>Photo coming soon</div>
-                          )}
-                        </div>
-                        <div className={styles.cardBody}>
-                          <div className={styles.cardHead}>
-                            <div className={styles.cardName}>
-                              <p className={styles.cardTitle}>{listing.make} {listing.model}</p>
-                              {contact?.city && (
-                                <p className={styles.cardPlace}>
-                                  <img src="/icons/specs/pin.png" alt="" />
-                                  {contact.city}
-                                </p>
-                              )}
-                            </div>
-                            <p className={styles.cardPrice}>
-                              <span>USD</span>
-                              {listing.price_usd?.toLocaleString()}
-                            </p>
-                          </div>
-                          <ul className={styles.specs}>
-                            {[
-                              { icon: 'calendar', label: 'Year', value: listing.year },
-                              { icon: 'speed', label: 'Mileage', value: listing.mileage_km != null ? `${listing.mileage_km.toLocaleString()} km` : null },
-                              { icon: 'fuel', label: 'Fuel', value: listing.fuel_type },
-                              { icon: 'gear', label: 'Gearbox', value: listing.transmission },
-                            ].map(spec => (
-                              <li key={spec.label} className={styles.spec}>
-                                <img src={`/icons/specs/${spec.icon}.png`} alt={spec.label} />
-                                <span>{spec.value ?? '—'}</span>
-                              </li>
-                            ))}
-                          </ul>
-                          <span className={styles.cardCta}>
-                            View full listing
-                            <img src="/icons/specs/arrow.png" alt="" />
-                          </span>
-                        </div>
-                      </Link>
-                    );
-                  })}
+                  {listings.map((listing: any) => (
+                    <CarCard key={listing.id} car={listing} city={contacts[listing.dealer_id]?.city} />
+                  ))}
                 </div>
               )}
 
