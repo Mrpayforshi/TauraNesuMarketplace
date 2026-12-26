@@ -314,12 +314,12 @@ function LeadRow({
             <span className={styles.intentBadge} data-intent={s.intent}>{intentLabel(s.intent)}</span>
           </div>
         </td>
-        <td className={styles.valuationCell}>
+        <td data-label="Valuation" className={styles.valuationCell}>
           {formatUsd(s.valuation_min_usd)}–{formatUsd(s.valuation_max_usd)}
         </td>
-        <td className={styles.muted}>{s.mileage_km.toLocaleString()} km</td>
-        <td className={styles.muted}>{s.seller_city}</td>
-        <td className={styles.muted}>{timeAgo(s.created_at)}</td>
+        <td data-label="Mileage" className={styles.muted}>{s.mileage_km.toLocaleString()} km</td>
+        <td data-label="City" className={styles.muted}>{s.seller_city}</td>
+        <td data-label="Submitted" className={styles.muted}>{timeAgo(s.created_at)}</td>
         <td onClick={(e) => e.stopPropagation()}>
           <div className={styles.actionsCell}>
             {tab === 'new' && (
