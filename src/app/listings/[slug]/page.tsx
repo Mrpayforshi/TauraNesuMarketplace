@@ -1,4 +1,4 @@
- import type { Metadata } from 'next';
+import type { Metadata } from 'next';
 import { notFound } from 'next/navigation';
 import Link from 'next/link';
 import { createServerClient } from '@/lib/supabase';
@@ -6,6 +6,7 @@ import Navbar from '@/components/Navbar';
 import ListingGallery from './ListingGallery';
 import ViewCounter from './ViewCounter';
 import { getPublicContacts } from '@/lib/public-contacts';
+import CarCard from '@/components/CarCard';
 import EnquireButton from '@/components/EnquireButton';
 import StickyEnquire from '@/components/StickyEnquire';
 import { siteUrl } from '@/lib/site-url';
@@ -41,7 +42,7 @@ async function getRelated(make: string, excludeSlug: string) {
   const supabase = createServerClient();
   const { data } = await supabase
     .from('listings')
-    .select('id, make, model, year, price_usd, slug, body_type, primary_image_url')
+    .select('id, make, model, year, price_usd, slug, body_type, primary_image_url, mileage_km, fuel_type, transmission, trade_in_available, dealer_id')
     .eq('make', make)
     .eq('status', 'active')
     .neq('slug', excludeSlug)
@@ -81,6 +82,7 @@ export default async function ListingDetailPage({ params }: { params: { slug: st
 
   const related = await getRelated(listing.make, listing.slug);
   const contact = (await getPublicContacts([listing.dealer_id]))[listing.dealer_id];
+  const relatedContacts = await getPublicContacts(related.map((r: any) => r.dealer_id));
 
   const images: string[] = Array.isArray(listing.listing_images) && listing.listing_images.length > 0
     ? [...(listing.listing_images as ListingImage[])]
@@ -233,24 +235,9 @@ export default async function ListingDetailPage({ params }: { params: { slug: st
             <section className={styles.related}>
               <h2 className={styles.relatedTitle}>More {listing.make} listings</h2>
               <div className={styles.relatedGrid}>
-                {related.map((r: any) => {
-                  const img = r.primary_image_url || null;
-                  return (
-                    <Link key={r.id} href={`/listings/${r.slug}`} className={styles.relatedCard}>
-                      <div className={styles.relatedImgWrap}>
-                        {img ? (
-                          <img src={img} alt={`${r.make} ${r.model}`} className={styles.relatedImg} />
-                        ) : (
-                          <div className={styles.relatedImgPlaceholder} />
-                        )}
-                      </div>
-                      <div className={styles.relatedBody}>
-                        <p className={styles.relatedName}>{r.make} {r.model} {r.year}</p>
-                        <p className={styles.relatedPrice}>${r.price_usd?.toLocaleString()}</p>
-                      </div>
-                    </Link>
-                  );
-                })}
+                {related.map((r: any) => (
+                  <CarCard key={r.id} car={r} city={relatedContacts[r.dealer_id]?.city} />
+                ))}
               </div>
             </section>
           )}
