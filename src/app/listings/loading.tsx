@@ -1,4 +1,5 @@
 import Navbar from '@/components/Navbar';
+import card from '@/components/CarCard.module.css';
 import styles from './listings.module.css';
 
 /**
@@ -37,11 +38,11 @@ export default function ListingsLoading() {
 
               <div className={styles.grid}>
                 {Array.from({ length: 8 }).map((_, i) => (
-                  <div key={i} className={styles.card} style={{ pointerEvents: 'none' }}>
-                    <div className={styles.cardImgWrap}>
+                  <div key={i} className={card.card} style={{ pointerEvents: 'none' }}>
+                    <div className={card.cardImgWrap}>
                       <div className="sk" style={{ position: 'absolute', inset: 0, borderRadius: 0 }} />
                     </div>
-                    <div className={styles.cardBody}>
+                    <div className={card.cardBody}>
                       <div className="sk" style={{ height: 16, width: '75%' }} />
                       <div className="sk" style={{ height: 12, width: '55%', marginTop: 6 }} />
                       <div className="sk" style={{ height: 18, width: '40%', marginTop: 10 }} />
