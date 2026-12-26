@@ -359,12 +359,12 @@ export default function AdminListingsPage() {
                         <div style={{ width: 48, height: 36, borderRadius: 6, background: 'rgba(148,163,184,0.15)' }} />
                       )}
                     </td>
-                    <td><span className={styles.dealerName}>{listing.dealers?.name || '—'}</span></td>
-                    <td><span className={styles.vehicleName}>{listing.year} {listing.make} {listing.model}</span></td>
-                    <td className={styles.price}>{formatPrice(listing.price_usd)}</td>
-                    <td><span className={styles.statusBadge} data-status={listing.status}>{formatStatusLabel(listing.status)}</span></td>
-                    <td className={styles.muted}>{listing.view_count ?? 0}</td>
-                    <td>
+                    <td data-label="Dealer"><span className={styles.dealerName}>{listing.dealers?.name || '—'}</span></td>
+                    <td data-label="Vehicle"><span className={styles.vehicleName}>{listing.year} {listing.make} {listing.model}</span></td>
+                    <td data-label="Price" className={styles.price}>{formatPrice(listing.price_usd)}</td>
+                    <td data-label="Status"><span className={styles.statusBadge} data-status={listing.status}>{formatStatusLabel(listing.status)}</span></td>
+                    <td data-label="Views" className={styles.muted}>{listing.view_count ?? 0}</td>
+                    <td data-label="Special">
                       <input
                         type="checkbox"
                         checked={!!listing.is_special}
@@ -373,7 +373,7 @@ export default function AdminListingsPage() {
                         aria-label={`Car special: ${listing.make} ${listing.model}`}
                       />
                     </td>
-                    <td className={styles.muted}>{formatDate(listing.created_at)}</td>
+                    <td data-label="Created" className={styles.muted}>{formatDate(listing.created_at)}</td>
                     <td className={styles.actionsCell}>
                       <Link
                         href={`/admin/listings/${listing.id}`}
