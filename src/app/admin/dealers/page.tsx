@@ -378,12 +378,12 @@ export default function AdminDealersPage() {
                       <div className={styles.dealerName}>{dealer.name}</div>
                       {dealer.contact_name && <div className={styles.dealerContact}>{dealer.contact_name}</div>}
                     </td>
-                    <td className={styles.muted}>{dealer.city || '—'}</td>
-                    <td className={styles.muted}>{dealer.phone || '—'}</td>
-                    <td><span className={styles.tierBadge} data-tier={dealer.subscription_tier}>{dealer.subscription_tier}</span></td>
-                    <td className={styles.muted}>{dealer.listing_limit}</td>
-                    <td><span className={styles.statusBadge} data-status={dealer.status}>{dealer.status}</span></td>
-                    <td className={styles.muted}>{formatDate(dealer.created_at)}</td>
+                    <td data-label="Location" className={styles.muted}>{dealer.city || '—'}</td>
+                    <td data-label="Phone" className={styles.muted}>{dealer.phone || '—'}</td>
+                    <td data-label="Tier"><span className={styles.tierBadge} data-tier={dealer.subscription_tier}>{dealer.subscription_tier}</span></td>
+                    <td data-label="Limit" className={styles.muted}>{dealer.listing_limit}</td>
+                    <td data-label="Status"><span className={styles.statusBadge} data-status={dealer.status}>{dealer.status}</span></td>
+                    <td data-label="Joined" className={styles.muted}>{formatDate(dealer.created_at)}</td>
                     <td className={styles.actionsCell}>
                       {dealer.status === 'pending' && (
                         <button
