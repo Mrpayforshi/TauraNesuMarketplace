@@ -9,7 +9,7 @@ import ManufacturerGrid from '@/components/ManufacturerGrid';
 import PathsStrip from '@/components/PathsStrip';
 import { getCompareData } from '@/lib/catalogue';
 import { getPublicContacts } from '@/lib/public-contacts';
-import EnquireButton from '@/components/EnquireButton';
+import CarCard from '@/components/CarCard';
 import { getSiteSettings, waDigits } from '@/lib/site-settings';
 import {
   IconShieldCheck,
@@ -68,7 +68,7 @@ async function getLatestListings() {
   const supabase = createServerClient();
   const { data, error } = await supabase
     .from('listings')
-    .select('id, make, model, year, price_usd, body_type, slug, primary_image_url, trade_in_available, dealer_id')
+    .select('id, make, model, year, price_usd, body_type, slug, primary_image_url, trade_in_available, dealer_id, mileage_km, fuel_type, transmission')
     .eq('status', 'active')
     .order('created_at', { ascending: false })
     .limit(6);
@@ -219,35 +219,11 @@ export default async function HomePage() {
               {listings.length === 0 ? (
                 <p className={styles.emptyState}>No listings yet — check back soon.</p>
               ) : (
-                listings.map((listing: any) => {
-                  const contact = contacts[listing.dealer_id];
-                  const firstImg = listing.primary_image_url || null;
-                  return (
-                    <div key={listing.id} className={styles.listingCard}>
-                      <Link href={`/listings/${listing.slug}`} className={styles.listingImgWrap}>
-                        {listing.body_type && (
-                          <span className={styles.bodyBadge}>{listing.body_type}</span>
-                        )}
-                        {listing.trade_in_available && (
-                          <span className={styles.tradeBadge}>Trade-in OK</span>
-                        )}
-                        {firstImg ? (
-                          <img src={firstImg} alt={`${listing.make} ${listing.model} ${listing.year}`} className={styles.listingImg} />
-                        ) : (
-                          <div className={styles.listingImgPlaceholder}>
-                            <IconCar size={44} style={{ color: 'rgba(255,255,255,0.2)' }} />
-                          </div>
-                        )}
-                      </Link>
-                      <div className={styles.listingBody}>
-                        <p className={styles.listingTitle}>{listing.make} {listing.model} {listing.year}</p>
-                        <p className={styles.listingPrice}>${listing.price_usd?.toLocaleString()}</p>
-                        {contact?.city && <p className={styles.listingDealer}>{contact.city}</p>}
-                      </div>
-                      <EnquireButton listingId={listing.id} slug={listing.slug} className={styles.waBtn} />
-                    </div>
-                  );
-                })
+                listings.map((listing: any) => (
+                  <div key={listing.id} className={styles.listingSlot}>
+                    <CarCard car={listing} city={contacts[listing.dealer_id]?.city} />
+                  </div>
+                ))
               )}
             </div>
           </div>
