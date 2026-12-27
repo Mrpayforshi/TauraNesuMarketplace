@@ -177,7 +177,7 @@ const PasswordLine = forwardRef<PasswordLineHandle, Props>(function PasswordLine
       const flat = W - 4;
       const round = 2 * Math.PI * RADIUS;
 
-      await animate(700, k => {
+      await animate(450, k => {
         const e = k < 0.5 ? 2 * k * k : 1 - Math.pow(-2 * k + 2, 2) / 2;
         const theta = Math.max(e * Math.PI * 2, 0.001);
         const radius = (flat + (round - flat) * e) / theta;
@@ -204,8 +204,8 @@ const PasswordLine = forwardRef<PasswordLineHandle, Props>(function PasswordLine
       mark.style.strokeDasharray = String(len);
       mark.style.strokeDashoffset = String(len);
       tick.style.opacity = '1';
-      await animate(320, k => { mark.style.strokeDashoffset = String(len * (1 - k)); });
-      await new Promise(resolve => setTimeout(resolve, 350));
+      await animate(220, k => { mark.style.strokeDashoffset = String(len * (1 - k)); });
+      await new Promise(resolve => setTimeout(resolve, 100));
     },
   }), [animate, draw, onChange, reset]);
 
