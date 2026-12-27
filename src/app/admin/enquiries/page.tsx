@@ -5,6 +5,7 @@ import { useRouter } from 'next/navigation';
 import Link from 'next/link';
 import { authFetch, clearAccessToken } from '@/lib/client-auth';
 import { normalizeZimPhone } from '@/lib/phone-auth';
+import { fmtWhen, fromLocalInput, toLocalInput, workingHoursSince } from '@/lib/harare';
 import styles from './enquiries.module.css';
 
 const STATUSES = [
@@ -29,6 +30,11 @@ interface Enquiry {
   viewing_time: string | null;
   notes: string | null;
   forwarded_at: string | null;
+  listing_id: string | null;
+  viewing_at: string | null;
+  dealer_response: 'pending' | 'confirmed' | 'new_time' | 'unavailable' | null;
+  dealer_suggested_at: string | null;
+  outcome: 'came' | 'no_show' | 'sold' | null;
   created_at: string;
   dealer: { name: string; phone: string | null; whatsapp: string | null } | null;
   listing: { slug: string | null; status: string } | null;
@@ -47,13 +53,37 @@ function dealerLink(e: Enquiry, viewingTime: string): string | null {
   const lines = [
     `Viewing request, ref TN-${e.ref_no}`,
     `Car: ${e.car_label}${price}`,
-    `Client: ${e.buyer_name}, ${e.buyer_phone}`,
-    `Preferred time: ${viewingTime}`,
+    `Client: ${e.buyer_name}`,
+    `Requested time: ${viewingTime}`,
   ];
+  if (typeof window !== 'undefined') {
+    lines.push(`Please confirm on your dashboard: ${window.location.origin}/dealer/dashboard`);
+  }
   if (e.listing?.slug && typeof window !== 'undefined') {
     lines.push(`${window.location.origin}/listings/${e.listing.slug}`);
   }
   return `https://wa.me/${waNumber(number)}?text=${encodeURIComponent(lines.join('\n'))}`;
+}
+
+/** Where a viewing stands, in words. */
+function viewingState(e: Enquiry): { text: string; urgent: boolean } | null {
+  if (e.outcome) return { text: { came: 'Buyer came', no_show: 'Did not show', sold: 'Sold' }[e.outcome], urgent: false };
+  if (e.dealer_response === 'confirmed') return { text: `Confirmed ${e.viewing_at ? fmtWhen(e.viewing_at) : ''}`, urgent: false };
+  if (e.dealer_response === 'new_time') return { text: 'Dealer suggests a new time', urgent: true };
+  if (e.dealer_response === 'unavailable') return { text: 'Car not available', urgent: true };
+  if (e.dealer_response === 'pending') {
+    const late = !!e.forwarded_at && workingHoursSince(e.forwarded_at) >= 4;
+    return { text: late ? 'No reply for 4+ hours: call the dealer' : 'Waiting for dealer', urgent: late };
+  }
+  return null;
+}
+
+/** Another viewing of the same car within an hour of this one. */
+function clashes(e: Enquiry, at: string | null, all: Enquiry[]): boolean {
+  if (!at || !e.listing_id) return false;
+  return all.some(o => o.id !== e.id && o.listing_id === e.listing_id && o.viewing_at && !o.outcome &&
+    o.dealer_response !== 'unavailable' && o.status !== 'lost' &&
+    Math.abs(new Date(o.viewing_at).getTime() - new Date(at).getTime()) < 3600e3);
 }
 
 export default function AdminEnquiriesPage() {
@@ -139,9 +169,9 @@ export default function AdminEnquiriesPage() {
                   <span>TN-{e.ref_no} · {formatDate(e.created_at)}</span>
                   <span>{e.dealer?.name ?? 'No dealer'}</span>
                 </span>
-                <span className={styles.status}>{statusLabel(e.status)}</span>
+                <span className={styles.status}>{viewingState(e)?.text ?? statusLabel(e.status)}</span>
               </button>
-              {openId === e.id && <Detail e={e} save={save} />}
+              {openId === e.id && <Detail key={`${e.id}-${e.viewing_at}`} e={e} all={enquiries} save={save} />}
             </li>
           ))}
         </ul>
@@ -150,11 +180,15 @@ export default function AdminEnquiriesPage() {
   );
 }
 
-function Detail({ e, save }: { e: Enquiry; save: (id: string, patch: Record<string, unknown>) => Promise<void> }) {
-  const [time, setTime] = useState(e.viewing_time ?? '');
+function Detail({ e, all, save }: { e: Enquiry; all: Enquiry[]; save: (id: string, patch: Record<string, unknown>) => Promise<void> }) {
+  const [when, setWhen] = useState(toLocalInput(e.viewing_at));
+  const iso = fromLocalInput(when);
+  const time = iso ? fmtWhen(iso) : '';
+  const state = viewingState(e);
   const [notes, setNotes] = useState(e.notes ?? '');
-  const ready = time.trim().length > 0;
-  const forward = ready ? dealerLink(e, time.trim()) : null;
+  const ready = !!iso;
+  const forward = ready ? dealerLink(e, time) : null;
+  const changed = !!e.dealer_response && !!e.viewing_at && !!iso && new Date(e.viewing_at).getTime() !== new Date(iso).getTime();
 
   return (
     <div className={styles.detail}>
@@ -173,19 +207,43 @@ function Detail({ e, save }: { e: Enquiry; save: (id: string, patch: Record<stri
       </label>
       <label className={styles.label}>
         Viewing day and time
-        <input className={styles.input} value={time} maxLength={120} placeholder="Saturday, 10am"
-          onChange={ev => setTime(ev.target.value)} />
+        <input type="datetime-local" className={styles.input} value={when} onChange={ev => setWhen(ev.target.value)} />
       </label>
+      {!e.viewing_at && e.viewing_time && <p className={styles.hint}>Noted earlier: {e.viewing_time}</p>}
+      {clashes(e, iso, all) && <p className={styles.error} role="alert">This car already has a viewing within an hour of that time.</p>}
+      {state && <p className={styles.hint}>{state.text}</p>}
+
+      {e.dealer_response === 'new_time' && e.dealer_suggested_at && (
+        <div className={styles.actions}>
+          <span className={styles.hint}>Dealer suggests {fmtWhen(e.dealer_suggested_at)}. Check with the buyer first.</span>
+          <button className={styles.primary} onClick={() => save(e.id, { accept_suggestion: true })}>Buyer agrees</button>
+        </div>
+      )}
+      {e.dealer_response === 'confirmed' && e.viewing_at && (
+        <div className={styles.links}>
+          <a className={styles.link} target="_blank" rel="noopener noreferrer"
+            href={`https://wa.me/${waNumber(e.buyer_phone)}?text=${encodeURIComponent(`Hi ${e.buyer_name}, your viewing of the ${e.car_label} is confirmed for ${fmtWhen(e.viewing_at)}. Reply here and we will send you the location.`)}`}>
+            Send buyer confirmation / reminder
+          </a>
+          {(e.dealer?.whatsapp || e.dealer?.phone) && (
+            <a className={styles.link} target="_blank" rel="noopener noreferrer"
+              href={`https://wa.me/${waNumber(e.dealer.whatsapp || e.dealer.phone || '')}?text=${encodeURIComponent(`Reminder: ${e.buyer_name} is viewing the ${e.car_label} on ${fmtWhen(e.viewing_at)} (ref TN-${e.ref_no}).`)}`}>
+              Remind dealer
+            </a>
+          )}
+        </div>
+      )}
       <label className={styles.label}>
         Your notes (not sent to anyone)
         <textarea className={styles.input} rows={3} value={notes} maxLength={2000} onChange={ev => setNotes(ev.target.value)} />
       </label>
 
+      {changed && <p className={styles.hint}>You changed the time. Forward again so the dealer can confirm it.</p>}
       <div className={styles.actions}>
-        <button className={styles.secondary} onClick={() => save(e.id, { viewing_time: time, notes })}>Save</button>
+        <button className={styles.secondary} disabled={changed} onClick={() => save(e.id, { ...(iso ? { viewing_at: iso, viewing_time: time } : {}), notes })}>Save</button>
         {forward ? (
           <a className={styles.primary} href={forward} target="_blank" rel="noopener noreferrer"
-            onClick={() => save(e.id, { viewing_time: time, notes, forwarded: true })}>
+            onClick={() => save(e.id, { viewing_at: iso, viewing_time: time, notes, forwarded: true })}>
             Forward to dealer
           </a>
         ) : (
