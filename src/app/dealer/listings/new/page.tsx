@@ -1,4 +1,4 @@
-'use client';
+ 'use client';
 
 import { useState, useRef, useCallback } from 'react';
 import { useRouter } from 'next/navigation';
@@ -6,6 +6,8 @@ import Link from 'next/link';
 import Navbar from '@/components/Navbar';
 import styles from './new.module.css';
 import { authFetch, clearAccessToken } from '@/lib/client-auth';
+import { warmRoute } from '@/lib/warm-route';
+import SuccessTick from '@/components/SuccessTick';
 
 /* ── Constants (must match API validation) ── */
 const BODY_TYPES = ['suv', 'sedan', 'hatchback', 'pickup', 'minivan', 'truck', 'bus'] as const;
@@ -69,6 +71,7 @@ export default function NewListingPage() {
 
   // Publish state
   const [publishing, setPublishing] = useState(false);
+  const [sent, setSent] = useState(false);
   const [publishError, setPublishError] = useState('');
 
   /* ── Field change ── */
@@ -237,6 +240,9 @@ export default function NewListingPage() {
       if (res.status === 401) { clearAccessToken(); router.push('/login'); return; }
       const data = await res.json();
       if (!res.ok) throw new Error(data.error || 'Submission failed');
+      const ready = warmRoute(router, '/dealer/dashboard');
+      setSent(true);
+      await ready();
       router.push('/dealer/dashboard');
     } catch (e: unknown) {
       setPublishError(e instanceof Error ? e.message : 'Submission failed');
@@ -257,6 +263,7 @@ export default function NewListingPage() {
   return (
     <>
       <Navbar />
+      {sent && <SuccessTick message="Sent for review" />}
       <main className={styles.root}>
 
         {/* Header */}
