@@ -1,0 +1,85 @@
+/* Shared look for the admin and dealer dashboards */
+.shell { display: flex; flex-wrap: nowrap; align-items: flex-start; gap: 12px; padding: 12px; min-height: 100vh; background: #0a0a0b; color: #f4f4f5; }
+.rail { position: sticky; top: 12px; height: calc(100vh - 24px); flex: 0 0 64px; display: flex; flex-direction: column; align-items: center; gap: 6px; padding: 14px 0; overflow-y: auto; background: #121214; border: 1px solid #232326; border-radius: 32px; }
+.logo { width: 40px; height: 40px; margin-bottom: 28px; }
+.railLink { flex: 0 0 auto; width: 44px; height: 44px; display: flex; align-items: center; justify-content: center; border: 0; border-radius: 14px; background: transparent; color: #a1a1aa; cursor: pointer; }
+.railLink:hover { color: #fff; background: #1c1c1f; }
+.railOn, .railOn:hover { background: var(--blue); color: #111; }
+.spacer { flex: 1; }
+.main { flex: 1; min-width: 0; }
+
+.page { display: flex; flex-direction: column; gap: 12px; }
+.bar { position: sticky; top: 12px; z-index: 20; display: flex; flex-wrap: wrap; align-items: center; gap: 12px; padding: 10px 14px; background: #121214; border: 1px solid #232326; border-radius: 16px; }
+.title { flex: 1 1 180px; margin: 0; font-size: 1.5rem; font-weight: 500; color: #fff; }
+.cta { min-height: 44px; display: inline-flex; align-items: center; padding: 0 20px; border: 0; border-radius: 22px; background: var(--blue); color: #111; font: inherit; font-size: 0.87rem; font-weight: 700; cursor: pointer; }
+.ghost { min-height: 44px; display: inline-flex; align-items: center; justify-content: center; padding: 0 18px; border: 1px solid #2a2a2e; border-radius: 22px; background: transparent; color: #f4f4f5; font: inherit; font-size: 0.85rem; cursor: pointer; }
+
+.row { display: flex; flex-wrap: wrap; gap: 12px; }
+.card { display: flex; flex-direction: column; gap: 14px; min-width: 0; padding: 20px; background: #121214; border: 1px solid #232326; border-radius: 20px; }
+.wide { flex: 999 1 520px; }
+.side { flex: 1 1 300px; }
+.third { flex: 1 1 290px; }
+.h2 { margin: 0; font-size: 1.1rem; font-weight: 500; color: #fff; }
+.head { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 8px; }
+.muted { margin: 0; font-size: 0.8rem; color: #a1a1aa; }
+.stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 12px; }
+.stat { display: flex; flex-direction: column; gap: 4px; padding: 16px; background: #121214; border: 1px solid #232326; border-radius: 18px; color: #f4f4f5; }
+.tile { display: flex; flex-direction: column; gap: 6px; padding: 14px; background: #19191c; border-radius: 14px; color: #f4f4f5; }
+.tiles { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+.big { font-size: 1.9rem; font-weight: 500; line-height: 1.2; }
+.item { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; padding: 10px 0; border-bottom: 1px solid #232326; font-size: 0.85rem; }
+.grow { flex: 1; min-width: 0; }
+.pill { padding: 3px 10px; border-radius: 12px; background: #1f1f23; font-size: 0.75rem; white-space: nowrap; }
+.amber { color: #fb923c; } .green { color: #4ade80; } .red { color: #f87171; } .blue { color: #60a5fa; }
+.actions { display: flex; flex-wrap: wrap; gap: 8px; }
+.error { margin: 0; color: #fca5a5; font-size: 0.87rem; }
+.field { box-sizing: border-box; width: 100%; padding: 10px 14px; background: #19191c; border: 1px solid #2a2a2e; border-radius: 12px; color: #f4f4f5; font: inherit; font-size: 16px; }
+.label { display: flex; flex-direction: column; gap: 6px; font-size: 0.78rem; color: #a1a1aa; }
+
+.details { margin: 0; display: grid; grid-template-columns: repeat(auto-fit, minmax(130px, 1fr)); gap: 14px; }
+.details dt { font-size: 0.75rem; color: #a1a1aa; }
+.details dd { margin: 0; font-size: 0.9rem; }
+
+.bars { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(28px, 1fr); gap: 8px; overflow-x: auto; }
+.barCol { display: flex; flex-direction: column; align-items: center; gap: 8px; font-size: 0.75rem; color: #a1a1aa; }
+.barTrack { height: 180px; width: 100%; display: flex; align-items: flex-end; }
+.barFill { width: 100%; min-height: 10px; display: flex; align-items: flex-end; justify-content: center; padding-bottom: 4px; border: 1px solid #2a2a2e; border-radius: 12px; background: #1c1c1f; color: #f4f4f5; font-weight: 600; box-sizing: border-box; }
+.barNow { background: var(--blue); color: #111; }
+.donutWrap { display: flex; flex-wrap: wrap; align-items: center; gap: 18px; }
+.donut { width: 140px; height: 140px; flex: 0 0 140px; border-radius: 50%; display: flex; align-items: center; justify-content: center; }
+.hole { width: 104px; height: 104px; border-radius: 50%; background: #121214; display: flex; align-items: center; justify-content: center; font-size: 1.6rem; }
+.legend { flex: 1; min-width: 120px; display: flex; flex-direction: column; gap: 7px; font-size: 0.82rem; }
+.dot { width: 8px; height: 8px; border-radius: 50%; }
+.legendRow { display: flex; align-items: center; gap: 8px; }
+.cal { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 4px; text-align: center; font-size: 0.75rem; }
+.day { height: 32px; display: flex; align-items: center; justify-content: center; border-radius: 9px; background: #19191c; }
+.dayBlank { background: #161618; }
+.dayBooked { border: 1px solid var(--blue); color: var(--blue); }
+.dayToday { background: var(--blue); color: #111; }
+.meter { height: 8px; border-radius: 4px; background: #232326; }
+.meter > div { height: 8px; border-radius: 4px; background: var(--blue); }
+
+/* Help drop-down, hanging from the app bar */
+.helpWrap { position: relative; }
+.help { position: absolute; right: 0; top: calc(100% + 11px); z-index: 30; box-sizing: border-box; width: 340px; max-width: calc(100vw - 48px); max-height: calc(100vh - 110px); overflow-y: auto; border-top: 0; border-radius: 0 0 20px 20px; box-shadow: 0 20px 50px rgba(0,0,0,0.7); }
+.chips { display: flex; flex-wrap: wrap; gap: 8px; }
+.chip { min-height: 40px; padding: 0 14px; border: 1px solid #2a2a2e; border-radius: 20px; background: #19191c; color: #f4f4f5; font: inherit; font-size: 0.82rem; cursor: pointer; }
+.chipOn { background: var(--blue); border-color: var(--blue); color: #111; }
+
+.dealerMain :global(main) { background: transparent; }
+.dealerMain .page { max-width: 1280px; margin: 0 auto; }
+
+/* The dealer pages keep their old top bars on phones only */
+@media (min-width: 769px) {
+  .dealerMain :global([data-site-nav]), .dealerMain :global([data-dealer-nav]) { display: none; }
+}
+@media (max-width: 768px) {
+  .shell { padding: 0; gap: 0; }
+  .rail { display: none; }
+  .main { padding-bottom: calc(62px + env(safe-area-inset-bottom, 0px)); }
+  .page { padding: 10px; }
+  .bar { position: relative; top: 0; }
+  .shell { flex-direction: column; align-items: stretch; }
+  .helpWrap { position: static; }
+  .help { left: 0; right: 0; width: auto; max-width: none; max-height: 70vh; }
+}
