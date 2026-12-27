@@ -72,6 +72,7 @@ function getExpiresAt(): number | null {
 
 export function clearAccessToken() {
   if (typeof window === 'undefined') return;
+  preloaded.clear();
   try {
     localStorage.removeItem(TOKEN_KEY);
     localStorage.removeItem(EXPIRES_KEY);
@@ -124,6 +125,21 @@ export function refreshSession(): Promise<boolean> {
   return refreshInFlight;
 }
 
+// Data asked for while the success animation is still playing, waiting for the
+// next screen to pick it up.
+const PRELOAD_TTL_MS = 15000;
+const preloaded = new Map<string, { at: number; res: Promise<Response | null> }>();
+
+/**
+ * Starts loading `url` now; the next plain authFetch(url) gets this response
+ * instead of asking again. Resolves when the server has answered.
+ */
+export function preload(url: string): Promise<unknown> {
+  const res = authFetch(url).catch(() => null);
+  preloaded.set(url, { at: Date.now(), res });
+  return res;
+}
+
 /**
  * Drop-in replacement for fetch() that attaches the stored access token as
  * an Authorization header. Use this instead of fetch() for any
@@ -133,6 +149,16 @@ export function refreshSession(): Promise<boolean> {
  * with a fresh token if the server answers 401.
  */
 export async function authFetch(url: string, options: RequestInit = {}): Promise<Response> {
+  const early = preloaded.get(url);
+  if (early && Object.keys(options).length === 0) {
+    // One use only, so a later refresh always gets new data.
+    preloaded.delete(url);
+    if (Date.now() - early.at < PRELOAD_TTL_MS) {
+      const res = await early.res;
+      if (res?.ok) return res;
+    }
+  }
+
   const expiresAt = getExpiresAt();
   if (
     expiresAt &&
