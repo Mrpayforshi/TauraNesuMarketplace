@@ -8,6 +8,7 @@ import Link from 'next/link';
 import AuthShell from '@/components/auth/AuthShell';
 import PasswordLine, { PasswordLineHandle } from '@/components/auth/PasswordLine';
 import { setAccessToken } from '@/lib/client-auth';
+import { warmRoute } from '@/lib/warm-route';
 import { normalizeZimPhone } from '@/lib/phone-auth';
 import { safeNext } from '@/lib/buyer-phone';
 import styles from '@/components/auth/auth.module.css';
@@ -45,12 +46,13 @@ function LoginForm() {
 
   /** Ring, tick, yellow wash, then on to the next screen. */
   async function enter(path: string) {
+    // The next screen loads while the tick is drawing.
+    const ready = warmRoute(router, path);
     setWon(true);
     await line.current?.ring();
     setWelcome('Welcome back');
-    await new Promise(resolve => setTimeout(resolve, 600));
+    await ready();
     router.push(path);
-    router.refresh();
   }
 
   async function handleSubmit(e: FormEvent) {
