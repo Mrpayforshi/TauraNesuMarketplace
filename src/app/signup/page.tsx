@@ -1,4 +1,4 @@
-   'use client';
+'use client';
 
 import { useState, useEffect, useRef, useCallback, ChangeEvent, FormEvent } from 'react';
 import { useRouter } from 'next/navigation';
@@ -7,6 +7,7 @@ import AuthShell from '@/components/auth/AuthShell';
 import PasswordLine, { PasswordLineHandle } from '@/components/auth/PasswordLine';
 import { passwordStrength } from '@/components/auth/strength';
 import { setAccessToken } from '@/lib/client-auth';
+import { warmRoute } from '@/lib/warm-route';
 import { normalizeBuyerPhone, safeNext } from '@/lib/buyer-phone';
 import styles from '@/components/auth/auth.module.css';
 
@@ -84,15 +85,15 @@ export default function SignupPage() {
       if (data.session) setAccessToken(data.session);
 
       settled = true;
-      setWon(true);
-      await line.current?.ring();
-
-      setWelcome('You\u2019re in');
-      await new Promise(resolve => setTimeout(resolve, 600));
       // Account made but no session: sign in, then carry on to the same place.
       const after = next ?? '/listings';
-      router.push(data.session ? after : `/login?next=${encodeURIComponent(after)}`);
-      router.refresh();
+      const path = data.session ? after : `/login?next=${encodeURIComponent(after)}`;
+      const ready = warmRoute(router, path);
+      setWon(true);
+      await line.current?.ring();
+      setWelcome('You\u2019re in');
+      await ready();
+      router.push(path);
     } catch {
       setError('Network error — please check your connection.');
     } finally {
