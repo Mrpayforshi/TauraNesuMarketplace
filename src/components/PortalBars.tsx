@@ -23,6 +23,7 @@ const ADMIN_TABS: Tab[] = [
 
 const ADMIN_MORE = [
   { href: '/admin/dealers', label: 'Dealers' },
+  { href: '/admin/help', label: 'Help requests' },
   { href: '/admin/settings', label: 'Site settings' },
   { href: '/', label: 'View website' },
 ];
@@ -60,6 +61,7 @@ function title(p: string): string {
   if (p.startsWith('/admin/submissions/')) return 'Submission';
   if (p.startsWith('/admin/submissions')) return 'Submissions';
   if (p.startsWith('/admin/settings')) return 'Site settings';
+  if (p.startsWith('/admin/help')) return 'Help requests';
   if (p === '/dealer/listings/new') return 'New listing';
   if (p.endsWith('/edit')) return 'Edit listing';
   if (p.startsWith('/dealer/listings/')) return 'Listing';
