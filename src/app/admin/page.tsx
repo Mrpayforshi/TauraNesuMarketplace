@@ -1,131 +1,105 @@
-// Repo path: src/app/admin/page.tsx
-
-'use client';
+  'use client';
 
 import { useState, useEffect } from 'react';
 import { useRouter } from 'next/navigation';
 import Link from 'next/link';
 import { authFetch, clearAccessToken } from '@/lib/client-auth';
-import styles from './admin-dashboard.module.css';
+import { Bars, Calendar, Donut } from '@/components/portal/charts';
+import styles from '@/components/portal/portal.module.css';
 
 interface Stats {
+  listings: { total: number; live: number; review: number; value: number };
   dealers: { total: number; active: number; pending: number };
-  listings: { total: number; active: number; pending: number };
-  submissions: { total: number };
-  transactions: { total: number };
+  year: string;
+  months: number[];
+  body: { label: string; value: number }[];
+  today: string;
+  booked: string[];
+  new_enquiries: number;
+  viewings_to_sort: number;
+  open_help: number;
+  submissions: { total: number; recent: { id: string; make: string; model: string; year: number; intent: string; status: string; created_at: string }[] };
+  transactions: number;
 }
+
+const MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+const words = (s: string) => (s === 'suv' ? 'SUV' : s.replace(/_/g, ' ').replace(/^./, c => c.toUpperCase()));
 
 export default function AdminDashboard() {
   const router = useRouter();
-  const [stats, setStats] = useState<Stats | null>(null);
-  const [loading, setLoading] = useState(true);
+  const [s, setStats] = useState<Stats | null>(null);
   const [error, setError] = useState('');
 
   useEffect(() => {
     authFetch('/api/admin/stats')
-      .then(async (res) => {
-        if (res.status === 401) {
-          clearAccessToken();
-          router.push('/login');
-          return;
-        }
+      .then(async res => {
+        if (res.status === 401) { clearAccessToken(); router.push('/login'); return; }
         const data = await res.json();
         if (!res.ok) throw new Error(data.error || 'Failed to load stats');
         setStats(data);
       })
-      .catch((e) => setError(e instanceof Error ? e.message : 'Something went wrong'))
-      .finally(() => setLoading(false));
+      .catch(e => setError(e instanceof Error ? e.message : 'Something went wrong'));
   }, [router]);
 
   return (
-    <main className={styles.root}>
-      <div className={styles.header}>
-        <h1 className={styles.heading}>Admin Dashboard</h1>
-        <p className={styles.sub}>Platform-wide overview</p>
-      </div>
-
-      <div className={styles.body}>
-        {loading ? (
-          <div className={styles.loadingGrid}>
-            {[1, 2, 3, 4].map(i => <div key={i} className={styles.skeletonCard} />)}
-          </div>
-        ) : error ? (
-          <div className={styles.errorBox}>
-            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
-              <circle cx="12" cy="12" r="10" /><line x1="12" y1="8" x2="12" y2="12" /><line x1="12" y1="16" x2="12.01" y2="16" />
-            </svg>
-            {error}
-          </div>
-        ) : stats ? (
-          <>
-            <div className={styles.statsGrid}>
-              <Link href="/admin/dealers" className={styles.statCard}>
-                <div className={styles.statIcon} data-color="blue">
-                  <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
-                    <path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2" /><circle cx="9" cy="7" r="4" />
-                    <path d="M23 21v-2a4 4 0 0 0-3-3.87" /><path d="M16 3.13a4 4 0 0 1 0 7.75" />
-                  </svg>
-                </div>
-                <div className={styles.statValue}>{stats.dealers.total}</div>
-                <div className={styles.statLabel}>Dealers</div>
-                {stats.dealers.pending > 0 && (
-                  <span className={styles.statFlag}>{stats.dealers.pending} pending</span>
-                )}
-              </Link>
-
-              <Link href="/admin/listings" className={styles.statCard}>
-                <div className={styles.statIcon} data-color="green">
-                  <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
-                    <rect x="2" y="3" width="20" height="14" rx="2" /><line x1="8" y1="21" x2="16" y2="21" /><line x1="12" y1="17" x2="12" y2="21" />
-                  </svg>
-                </div>
-                <div className={styles.statValue}>{stats.listings.total}</div>
-                <div className={styles.statLabel}>Listings</div>
-                {stats.listings.pending > 0 && (
-                  <span className={styles.statFlag}>{stats.listings.pending} pending</span>
-                )}
-              </Link>
-
-              <Link href="/admin/submissions" className={styles.statCard}>
-                <div className={styles.statIcon} data-color="orange">
-                  <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
-                    <polyline points="22 12 16 12 14 15 10 15 8 12 2 12" />
-                    <path d="M5.45 5.11 2 12v6a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2v-6l-3.45-6.89A2 2 0 0 0 16.76 4H7.24a2 2 0 0 0-1.79 1.11z" />
-                  </svg>
-                </div>
-                <div className={styles.statValue}>{stats.submissions.total}</div>
-                <div className={styles.statLabel}>Submissions</div>
-              </Link>
-
-              <div className={styles.statCard}>
-                <div className={styles.statIcon} data-color="purple">
-                  <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
-                    <line x1="12" y1="1" x2="12" y2="23" /><path d="M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6" />
-                  </svg>
-                </div>
-                <div className={styles.statValue}>{stats.transactions.total}</div>
-                <div className={styles.statLabel}>Transactions</div>
+    <main className={styles.page}>
+      <header className={styles.bar}><h1 className={styles.title}>Overview</h1></header>
+      {error && <p className={styles.error} role="alert">{error}</p>}
+      {!s ? !error && <p className={styles.muted}>Loading…</p> : (
+        <>
+          <div className={styles.row}>
+            <section className={`${styles.card} ${styles.wide}`}>
+              <div className={styles.head}><h2 className={styles.h2}>Listings added</h2><span className={styles.pill}>{s.year}</span></div>
+              <div className={styles.head} style={{ justifyContent: 'flex-start' }}>
+                <span className={styles.big}>{s.listings.total}</span>
+                <span className={styles.pill}>{s.listings.live} live now</span>
+                <span className={styles.muted}>${s.listings.value.toLocaleString('en-US')} value on sale</span>
               </div>
-            </div>
+              <Bars data={s.months.map((value, i) => ({ label: MONTHS[i], value }))} highlight={Number(s.today.slice(5, 7)) - 1} />
+            </section>
+            <section className={`${styles.card} ${styles.side}`}>
+              <Calendar today={s.today} booked={s.booked} />
+              <p className={styles.muted}>Outlined days have a confirmed viewing.</p>
+            </section>
+          </div>
 
-            <div className={styles.breakdownSection}>
-              <h2 className={styles.sectionTitle}>Status Breakdown</h2>
-              <div className={styles.breakdownGrid}>
-                <div className={styles.breakdownCard}>
-                  <p className={styles.breakdownTitle}>Dealers</p>
-                  <div className={styles.breakdownRow}><span>Active</span><strong>{stats.dealers.active}</strong></div>
-                  <div className={styles.breakdownRow}><span>Pending</span><strong>{stats.dealers.pending}</strong></div>
-                </div>
-                <div className={styles.breakdownCard}>
-                  <p className={styles.breakdownTitle}>Listings</p>
-                  <div className={styles.breakdownRow}><span>Active</span><strong>{stats.listings.active}</strong></div>
-                  <div className={styles.breakdownRow}><span>Pending</span><strong>{stats.listings.pending}</strong></div>
-                </div>
+          <div className={styles.row}>
+            <section className={`${styles.card} ${styles.third}`}>
+              <h2 className={styles.h2}>Needs your attention</h2>
+              <div className={styles.tiles}>
+                {[
+                  ['/admin/listings', 'Listings to review', s.listings.review],
+                  ['/admin/enquiries', 'New enquiries', s.new_enquiries],
+                  ['/admin/enquiries', 'Viewings to sort out', s.viewings_to_sort],
+                  ['/admin/help', 'Open help requests', s.open_help],
+                  ['/admin/dealers', `Active dealers of ${s.dealers.total}`, s.dealers.active],
+                  ['/admin/dealers', 'Dealers pending', s.dealers.pending],
+                ].map(([href, label, value]) => (
+                  <Link key={label} href={String(href)} className={styles.tile}>
+                    <span className={styles.muted}>{label}</span>
+                    <span className={styles.big}>{value}</span>
+                  </Link>
+                ))}
               </div>
-            </div>
-          </>
-        ) : null}
-      </div>
+            </section>
+            <section className={`${styles.card} ${styles.third}`}>
+              <h2 className={styles.h2}>Cars by body type</h2>
+              <Donut parts={s.body.map(b => ({ label: words(b.label), value: b.value }))} />
+            </section>
+            <section className={`${styles.card} ${styles.third}`}>
+              <h2 className={styles.h2}>Submissions</h2>
+              <p className={styles.muted}>{s.submissions.total} in total · {s.transactions} transactions</p>
+              {s.submissions.recent.map(r => (
+                <Link key={r.id} href={`/admin/submissions/${r.id}`} className={styles.item}>
+                  <span className={styles.grow}>{r.make} {r.model} {r.year}<br /><span className={styles.muted}>{words(r.intent || '')}</span></span>
+                  <span className={styles.pill}>{words(r.status)}</span>
+                </Link>
+              ))}
+              <Link href="/admin/submissions" className={styles.ghost}>View all submissions</Link>
+            </section>
+          </div>
+        </>
+      )}
     </main>
   );
 }
