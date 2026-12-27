@@ -5,6 +5,7 @@ import { useRouter } from 'next/navigation';
 import Link from 'next/link';
 import Navbar from '@/components/Navbar';
 import DealerNav from '@/components/DealerNav';
+import DealerOverview from '@/components/portal/DealerOverview';
 import styles from './dashboard.module.css';
 import { authFetch, clearAccessToken } from '@/lib/client-auth';
 
@@ -241,22 +242,17 @@ export default function DealerDashboard() {
       <Navbar />
       <DealerNav />
       <main className={styles.root}>
+        <DealerOverview />
         <div className={styles.body}>
 
           {/* Header */}
           <div className={styles.header}>
             <div>
-              <h1 className={styles.heading}>Inventory</h1>
+              <h2 className={styles.heading}>Inventory</h2>
               <p className={styles.sub}>
                 {loading ? 'Loading your stock…' : `${counts.all} ${counts.all === 1 ? 'vehicle' : 'vehicles'} listed`}
               </p>
             </div>
-            <Link href="/dealer/listings/new" className={styles.newBtn}>
-              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" aria-hidden="true">
-                <line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/>
-              </svg>
-              New listing
-            </Link>
           </div>
 
           {/* Summary strip */}
