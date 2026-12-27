@@ -3,6 +3,7 @@
 import { useState, useRef, useCallback, ChangeEvent, FormEvent } from 'react';
 import { useRouter } from 'next/navigation';
 import { setAccessToken } from '@/lib/client-auth';
+import { warmRoute } from '@/lib/warm-route';
 import AuthShell from '@/components/auth/AuthShell';
 import PasswordLine, { PasswordLineHandle } from '@/components/auth/PasswordLine';
 import styles from '@/components/auth/auth.module.css';
@@ -72,12 +73,12 @@ export default function AdminLoginPage() {
       }
 
       settled = true;
+      const ready = warmRoute(router, '/admin');
       setWon(true);
       await line.current?.ring();
       setWelcome('Welcome back');
-      await new Promise(resolve => setTimeout(resolve, 600));
+      await ready();
       router.push('/admin');
-      router.refresh();
     } catch {
       setError('Network error — please check your connection.');
     } finally {
