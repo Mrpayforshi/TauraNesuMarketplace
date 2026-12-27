@@ -1,4 +1,4 @@
-'use client';
+ 'use client';
 
 import { useState, useEffect, useRef, ChangeEvent, FormEvent, DragEvent } from 'react';
 import { useRouter } from 'next/navigation';
@@ -234,6 +234,9 @@ export default function SellPage() {
         id = data.id;
         setSubmissionId(id);
       }
+
+      // Have the thank-you page ready while the photos upload.
+      router.prefetch('/sell/success');
 
       const photoData = new FormData();
       images.forEach(file => photoData.append('images', file));
