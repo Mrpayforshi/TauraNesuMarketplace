@@ -65,11 +65,6 @@ export default function CarCard({ car, city }: { car: CarCardData; city?: string
 
   return (
     <article className={styles.card}>
-      <Link href={href} className={styles.cardBrand} aria-label={`View ${name}`}>
-        {/* eslint-disable-next-line @next/next/no-img-element */}
-        <img src="/brand/tauranesu-logo.svg" alt="TauraNesu" />
-      </Link>
-
       <div className={styles.cardImgWrap}>
         {car.trade_in_available && <span className={styles.tradeBadge}>Trade-in OK</span>}
         {photos.length > 0 ? (
