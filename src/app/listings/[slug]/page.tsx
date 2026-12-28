@@ -42,7 +42,7 @@ async function getRelated(make: string, excludeSlug: string) {
   const supabase = createServerClient();
   const { data } = await supabase
     .from('listings')
-    .select('id, make, model, year, price_usd, slug, body_type, primary_image_url, mileage_km, fuel_type, transmission, trade_in_available, dealer_id')
+    .select('id, make, model, year, price_usd, slug, body_type, primary_image_url, mileage_km, fuel_type, transmission, trade_in_available, dealer_id, listing_images ( image_url, display_order )')
     .eq('make', make)
     .eq('status', 'active')
     .neq('slug', excludeSlug)
@@ -135,6 +135,8 @@ export default async function ListingDetailPage({ params }: { params: { slug: st
               {/* Image gallery */}
               <div className={styles.gallery}>
                 <ListingGallery
+                  listingId={listing.id}
+                  slug={params.slug}
                   images={images}
                   listingLabel={listingLabel}
                   bodyType={listing.body_type}
