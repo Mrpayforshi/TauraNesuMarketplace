@@ -1,9 +1,15 @@
 'use client';
 
-import { useState, KeyboardEvent, TouchEvent } from 'react';
+import { useRef, useState, KeyboardEvent } from 'react';
+import PhotoStrip, { PhotoStripHandle } from '@/components/PhotoStrip';
+import PhotoViewer from '@/components/PhotoViewer';
+import viewerStyles from '@/components/PhotoViewer.module.css';
+import EnquireButton from '@/components/EnquireButton';
 import styles from './listing.module.css';
 
 interface Props {
+  listingId: string;
+  slug: string;
   images: string[];
   listingLabel: string;
   bodyType?: string | null;
@@ -14,13 +20,14 @@ interface Props {
 }
 
 const MAX_VISIBLE_THUMBS = 4;
-const SWIPE_THRESHOLD = 40; // px
 
 function formatPrice(n: number) {
   return `$${n.toLocaleString()}`;
 }
 
 export default function ListingGallery({
+  listingId,
+  slug,
   images,
   listingLabel,
   bodyType,
@@ -30,7 +37,8 @@ export default function ListingGallery({
   fuelType,
 }: Props) {
   const [activeIndex, setActiveIndex] = useState(0);
-  const [touchStartX, setTouchStartX] = useState<number | null>(null);
+  const [openAt, setOpenAt] = useState<number | null>(null);
+  const strip = useRef<PhotoStripHandle>(null);
 
   const quickSpecs = [
     {
@@ -89,15 +97,15 @@ export default function ListingGallery({
   const remaining = images.length - 1 - thumbIndexes.length;
 
   function selectThumb(i: number) {
-    setActiveIndex(i);
+    strip.current?.goTo(i);
   }
 
   function goPrev() {
-    setActiveIndex((i) => (i - 1 + images.length) % images.length);
+    strip.current?.goTo((activeIndex - 1 + images.length) % images.length);
   }
 
   function goNext() {
-    setActiveIndex((i) => (i + 1) % images.length);
+    strip.current?.goTo((activeIndex + 1) % images.length);
   }
 
   function handleThumbKeyDown(e: KeyboardEvent<HTMLDivElement>, i: number) {
@@ -112,16 +120,10 @@ export default function ListingGallery({
     if (e.key === 'ArrowRight') goNext();
   }
 
-  function handleTouchStart(e: TouchEvent<HTMLDivElement>) {
-    setTouchStartX(e.touches[0].clientX);
-  }
-
-  function handleTouchEnd(e: TouchEvent<HTMLDivElement>) {
-    if (touchStartX == null) return;
-    const deltaX = e.changedTouches[0].clientX - touchStartX;
-    if (deltaX > SWIPE_THRESHOLD) goPrev();
-    else if (deltaX < -SWIPE_THRESHOLD) goNext();
-    setTouchStartX(null);
+  function closeViewer(at: number) {
+    setOpenAt(null);
+    setActiveIndex(at);
+    strip.current?.goTo(at, false);
   }
 
   return (
@@ -130,11 +132,8 @@ export default function ListingGallery({
         className={styles.mainImgWrap}
         tabIndex={0}
         onKeyDown={handleMainKeyDown}
-        onTouchStart={handleTouchStart}
-        onTouchEnd={handleTouchEnd}
       >
-        {/* eslint-disable-next-line @next/next/no-img-element */}
-        <img src={images[activeIndex]} alt={listingLabel} className={styles.mainImg} id="main-img" />
+        <PhotoStrip ref={strip} images={images} alt={listingLabel} onIndex={setActiveIndex} onOpen={setOpenAt} />
         {bodyType && <span className={styles.galleryBadge}>{bodyType}</span>}
 
         <span className={styles.galleryLogo}>TauraNesu</span>
@@ -218,6 +217,18 @@ export default function ListingGallery({
             </div>
           ))}
         </div>
+      )}
+
+      {openAt !== null && (
+        <PhotoViewer
+          images={images}
+          start={openAt}
+          alt={listingLabel}
+          title={listingLabel}
+          subtitle={priceUsd != null ? `US$${priceUsd.toLocaleString('en-US')}` : undefined}
+          onClose={closeViewer}
+          action={<EnquireButton listingId={listingId} slug={slug} className={viewerStyles.button} />}
+        />
       )}
     </>
   );
