@@ -36,7 +36,7 @@ async function getListings(params: SearchParams) {
 
   let query = supabase
     .from('listings')
-    .select('id,make,model,year,price_usd,body_type,slug,primary_image_url,mileage_km,transmission,fuel_type,trade_in_available,dealer_id', { count: 'exact' })
+    .select('id,make,model,year,price_usd,body_type,slug,primary_image_url,mileage_km,transmission,fuel_type,trade_in_available,dealer_id,listing_images(image_url,display_order)', { count: 'exact' })
     .eq('status', 'active');
 
   if (params.q) {
