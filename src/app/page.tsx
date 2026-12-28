@@ -1,4 +1,4 @@
-  import Link from 'next/link';
+ import Link from 'next/link';
 import { createServerClient, createAdminClient } from '@/lib/supabase';
 import Navbar from '@/components/Navbar';
 import HeroSearch from '@/components/HeroSearch';
@@ -68,7 +68,7 @@ async function getLatestListings() {
   const supabase = createServerClient();
   const { data, error } = await supabase
     .from('listings')
-    .select('id, make, model, year, price_usd, body_type, slug, primary_image_url, trade_in_available, dealer_id, mileage_km, fuel_type, transmission')
+    .select('id, make, model, year, price_usd, body_type, slug, primary_image_url, trade_in_available, dealer_id, mileage_km, fuel_type, transmission, listing_images ( image_url, display_order )')
     .eq('status', 'active')
     .order('created_at', { ascending: false })
     .limit(6);
