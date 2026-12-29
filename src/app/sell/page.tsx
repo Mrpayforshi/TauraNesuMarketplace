@@ -1,9 +1,10 @@
- 'use client';
+'use client';
 
 import { useState, useEffect, useRef, ChangeEvent, FormEvent, DragEvent } from 'react';
 import { useRouter } from 'next/navigation';
 import Navbar from '@/components/Navbar';
 import styles from './sell.module.css';
+import TrickDots from '@/components/TrickDots';
 
 const MAKES = [
   'Toyota','Honda','BMW','Mercedes-Benz','Audi','Volkswagen',
@@ -599,7 +600,7 @@ export default function SellPage() {
                 <div className={styles.actions}>
                   <button type="button" onClick={back} className={styles.backBtn}>← Back</button>
                   <button type="submit" className={styles.nextBtn} disabled={loading}>
-                    {loading ? 'Submitting…' : 'Submit Listing ✓'}
+                    {loading ? <TrickDots size="sm" label="Submitting" /> : 'Submit Listing ✓'}
                   </button>
                 </div>
               </form>
