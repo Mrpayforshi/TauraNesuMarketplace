@@ -7,7 +7,7 @@
  *   - a compact top bar (logo on tab screens, back arrow + title on pushed screens)
  *   - a bottom tab bar on the two tab screens (Home, Browse)
  *   - a slide-in transition between screens
- *   - a thin progress bar, only when a navigation is slow
+ *   - the loading dots, only when a navigation is slow
  *   - a "More" bottom sheet (sign in, dealer portal, legal, install app)
  *
  * On desktop none of the bars render and nothing changes, so the desktop site
@@ -21,6 +21,7 @@ import { PrefetchKind } from 'next/dist/client/components/router-reducer/router-
 import { IconCar } from '@/components/icons';
 import PortalBars from '@/components/PortalBars';
 import styles from './MobileShell.module.css';
+import { TrickDotsOverlay } from '@/components/TrickDots';
 
 /* ── helpers ─────────────────────────────────────────────────────────────── */
 
@@ -99,7 +100,7 @@ const G = {
 /* Navigations quicker than this show no loading state at all. */
 const SLOW_NAV_MS = 500;
 
-/* ── navigation progress bar ─────────────────────────────────────────────── */
+/* ── slow navigation loader ─────────────────────────────────────────────── */
 
 function NavProgress() {
   const pathname = usePathname() || '/';
@@ -107,15 +108,11 @@ function NavProgress() {
   const search = sp ? sp.toString() : '';
   const url = `${pathname}?${search}`;
 
-  const [pct, setPct] = useState(0);
   const [visible, setVisible] = useState(false);
   const lastUrl = useRef(url);
-  const tick = useRef<number | undefined>(undefined);
   const timers = useRef<number[]>([]);
 
   const clearAll = useCallback(() => {
-    if (tick.current) window.clearInterval(tick.current);
-    tick.current = undefined;
     timers.current.forEach(t => window.clearTimeout(t));
     timers.current = [];
   }, []);
@@ -123,14 +120,9 @@ function NavProgress() {
   const start = useCallback(() => {
     clearAll();
     setVisible(false);
-    setPct(0);
     timers.current.push(window.setTimeout(() => {
       document.documentElement.dataset.navLoading = '1';
       setVisible(true);
-      setPct(12);
-      tick.current = window.setInterval(() => {
-        setPct(p => (p < 88 ? p + (90 - p) * 0.1 : p));
-      }, 250);
     }, SLOW_NAV_MS));
     // Safety net: never leave the bar hanging if a navigation never lands.
     timers.current.push(window.setTimeout(() => finishRef.current(), 12000));
@@ -139,10 +131,7 @@ function NavProgress() {
   const finish = useCallback(() => {
     clearAll();
     delete document.documentElement.dataset.navLoading;
-    // A bar that never appeared stays hidden.
-    setPct(p => (p > 0 ? 100 : 0));
-    timers.current.push(window.setTimeout(() => setVisible(false), 220));
-    timers.current.push(window.setTimeout(() => setPct(0), 520));
+    setVisible(false);
   }, [clearAll]);
 
   const finishRef = useRef(finish);
@@ -187,11 +176,7 @@ function NavProgress() {
     };
   }, [start, finish, clearAll]);
 
-  return (
-    <div className={styles.progress} data-visible={visible} aria-hidden="true">
-      <div className={styles.progressBar} style={{ width: `${pct}%` }} />
-    </div>
-  );
+  return visible ? <TrickDotsOverlay /> : null;
 }
 
 /* ── install prompt (Android Chrome) / hint (iOS Safari) ─────────────────── */
