@@ -1,4 +1,4 @@
- 'use client';
+'use client';
 
 import { useState, useRef, useCallback } from 'react';
 import { useRouter } from 'next/navigation';
@@ -8,6 +8,7 @@ import styles from './new.module.css';
 import { authFetch, clearAccessToken } from '@/lib/client-auth';
 import { warmRoute } from '@/lib/warm-route';
 import SuccessTick from '@/components/SuccessTick';
+import TrickDots from '@/components/TrickDots';
 
 /* ── Constants (must match API validation) ── */
 const BODY_TYPES = ['suv', 'sedan', 'hatchback', 'pickup', 'minivan', 'truck', 'bus'] as const;
@@ -490,7 +491,7 @@ export default function NewListingPage() {
               <div className={styles.actions}>
                 <Link href="/dealer/dashboard" className={styles.cancelBtn}>Cancel</Link>
                 <button className={styles.primaryBtn} onClick={handleCreateDraft} disabled={submitting}>
-                  {submitting ? <><span className={styles.btnSpinner} /> Saving…</> : <>Continue to Photos →</>}
+                  {submitting ? <TrickDots size="sm" label="Saving" /> : <>Continue to Photos →</>}
                 </button>
               </div>
             </div>
@@ -556,7 +557,7 @@ export default function NewListingPage() {
                 </button>
                 <button className={styles.primaryBtn} onClick={handleUploadImages} disabled={uploading || imageFiles.length === 0}>
                   {uploading
-                    ? <><span className={styles.btnSpinner} /> Uploading…</>
+                    ? <TrickDots size="sm" label="Uploading" />
                     : imageFiles.length === 0
                       ? 'Skip to Publish →'
                       : <>Upload {imageFiles.length} Photo{imageFiles.length !== 1 ? 's' : ''} →</>}
@@ -597,7 +598,7 @@ export default function NewListingPage() {
                     Save as Draft
                   </button>
                   <button className={styles.publishBtn} onClick={handlePublish} disabled={publishing}>
-                    {publishing ? <><span className={styles.btnSpinner} /> Submitting…</> : 'Submit for Review'}
+                    {publishing ? <TrickDots size="sm" label="Submitting" /> : 'Submit for Review'}
                   </button>
                 </div>
               </div>
