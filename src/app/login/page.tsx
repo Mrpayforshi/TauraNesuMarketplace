@@ -12,6 +12,7 @@ import { warmRoute } from '@/lib/warm-route';
 import { normalizeZimPhone } from '@/lib/phone-auth';
 import { safeNext } from '@/lib/buyer-phone';
 import styles from '@/components/auth/auth.module.css';
+import TrickDots from '@/components/TrickDots';
 
 // Set NEXT_PUBLIC_CONTACT_EMAIL in Vercel (Settings → Environment Variables).
 // If it isn't set, the dealer page shows plain text instead of a broken link.
@@ -190,7 +191,7 @@ function LoginForm() {
         <p className={`${styles.message} ${styles.fade}`} aria-live="polite">{error}</p>
 
         <button type="submit" className={`${styles.submit} ${styles.fade}`} disabled={loading}>
-          {loading ? 'Checking…' : 'Sign in'}
+          {loading ? <TrickDots size="sm" label="Checking" /> : 'Sign in'}
         </button>
       </form>
     </AuthShell>
