@@ -8,6 +8,7 @@ import DealerNav from '@/components/DealerNav';
 import DealerOverview from '@/components/portal/DealerOverview';
 import styles from './dashboard.module.css';
 import { authFetch, clearAccessToken } from '@/lib/client-auth';
+import TrickDots, { TrickDotsScreen } from '@/components/TrickDots';
 
 interface Listing {
   id: string;
@@ -286,12 +287,7 @@ export default function DealerDashboard() {
           )}
 
           {loading ? (
-            <div className={styles.split}>
-              <div className={styles.listCol}>
-                {[1, 2, 3, 4, 5].map((i) => <div key={i} className={styles.skeletonRow} />)}
-              </div>
-              <div className={styles.skeletonDetail} />
-            </div>
+            <TrickDotsScreen />
           ) : error ? (
             <div className={styles.errorBox}>
               <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden="true">
@@ -390,7 +386,7 @@ export default function DealerDashboard() {
                         <img src={currentPhoto} alt={`${selected.year} ${selected.make} ${selected.model}`} className={styles.heroImg} />
                       ) : (
                         <div className={styles.heroEmpty}>
-                          <span>{photosLoading ? 'Loading photos…' : 'No photos yet'}</span>
+                          <span>{photosLoading ? <TrickDots label="Loading photos" /> : 'No photos yet'}</span>
                           {!photosLoading && (
                             <Link href={`/dealer/listings/${selected.id}/edit`} className={styles.heroEmptyLink}>
                               Add photos
@@ -463,7 +459,7 @@ export default function DealerDashboard() {
                         onClick={() => handleDelete(selected.id)}
                         disabled={deletingId === selected.id}
                       >
-                        {deletingId === selected.id ? 'Archiving…' : 'Archive'}
+                        {deletingId === selected.id ? <TrickDots size="sm" label="Archiving" /> : 'Archive'}
                       </button>
                     </div>
                   </>
