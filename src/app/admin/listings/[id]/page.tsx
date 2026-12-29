@@ -6,6 +6,7 @@ import { authFetch, clearAccessToken } from '@/lib/client-auth';
 import ListingDetailView, { ListingDetailData } from '@/components/listing-detail/ListingDetailView';
 import CreatePost from '@/components/admin/CreatePost';
 import styles from './view.module.css';
+import TrickDots, { TrickDotsScreen } from '@/components/TrickDots';
 
 export default function AdminListingViewPage() {
   const params = useParams();
@@ -88,9 +89,7 @@ export default function AdminListingViewPage() {
   return (
     <main className={styles.root}>
       {loading ? (
-        <div className={styles.stateWrap}>
-          <div className={styles.skeleton} />
-        </div>
+        <TrickDotsScreen />
       ) : error ? (
         <div className={styles.stateWrap}>
           <div className={styles.errorBox}>{error}</div>
@@ -111,7 +110,7 @@ export default function AdminListingViewPage() {
                 {!showRejectBox ? (
                   <>
                     <button type="button" className={styles.approveBtn} onClick={handleApprove} disabled={actioning}>
-                      {actioning ? 'Approving…' : 'Approve'}
+                      {actioning ? <TrickDots size="sm" label="Approving" /> : 'Approve'}
                     </button>
                     <button type="button" className={styles.rejectBtn} onClick={() => setShowRejectBox(true)} disabled={actioning}>
                       Reject
@@ -140,7 +139,7 @@ export default function AdminListingViewPage() {
                         Cancel
                       </button>
                       <button type="button" className={styles.rejectBtn} onClick={confirmReject} disabled={actioning}>
-                        {actioning ? 'Rejecting…' : 'Confirm reject'}
+                        {actioning ? <TrickDots size="sm" label="Rejecting" /> : 'Confirm reject'}
                       </button>
                     </div>
                   </div>
