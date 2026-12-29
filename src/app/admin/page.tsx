@@ -1,4 +1,4 @@
-  'use client';
+'use client';
 
 import { useState, useEffect } from 'react';
 import { useRouter } from 'next/navigation';
@@ -6,6 +6,7 @@ import Link from 'next/link';
 import { authFetch, clearAccessToken } from '@/lib/client-auth';
 import { Bars, Calendar, Donut } from '@/components/portal/charts';
 import styles from '@/components/portal/portal.module.css';
+import { TrickDotsScreen } from '@/components/TrickDots';
 
 interface Stats {
   listings: { total: number; live: number; review: number; value: number };
@@ -45,7 +46,7 @@ export default function AdminDashboard() {
     <main className={styles.page}>
       <header className={styles.bar}><h1 className={styles.title}>Overview</h1></header>
       {error && <p className={styles.error} role="alert">{error}</p>}
-      {!s ? !error && <p className={styles.muted}>Loading…</p> : (
+      {!s ? !error && <TrickDotsScreen /> : (
         <>
           <div className={styles.row}>
             <section className={`${styles.card} ${styles.wide}`}>
