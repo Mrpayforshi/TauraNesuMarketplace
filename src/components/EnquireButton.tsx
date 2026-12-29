@@ -4,6 +4,7 @@ import { FormEvent, useEffect, useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { authFetch, clearAccessToken, getAccessToken } from '@/lib/client-auth';
 import styles from './EnquireButton.module.css';
+import TrickDots from '@/components/TrickDots';
 
 /**
  * The only way a buyer contacts anyone about a car. Signed out: go to sign-up
@@ -79,7 +80,7 @@ export default function EnquireButton({
             placeholder="Your phone number" aria-label="Your phone number" autoComplete="tel"
           />
           <button type="submit" className={className} disabled={busy || !phone.trim()}>
-            {busy ? 'Opening…' : 'Continue to WhatsApp'}
+            {busy ? <TrickDots size="sm" label="Opening" /> : 'Continue to WhatsApp'}
           </button>
         </form>
       ) : (
@@ -87,7 +88,7 @@ export default function EnquireButton({
           <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden="true">
             <path d="M21 11.5a8.4 8.4 0 0 1-12.4 7.4L3 21l2.1-5.6A8.4 8.4 0 1 1 21 11.5z" />
           </svg>
-          {busy ? 'Opening…' : label}
+          {busy ? <TrickDots size="sm" label="Opening" /> : label}
         </button>
       )}
       {error && <p className={styles.error} role="alert">{error}</p>}
