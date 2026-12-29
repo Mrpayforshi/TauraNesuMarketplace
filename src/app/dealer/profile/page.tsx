@@ -6,6 +6,7 @@ import Navbar from '@/components/Navbar';
 import DealerNav from '@/components/DealerNav';
 import styles from './profile.module.css';
 import { authFetch, clearAccessToken } from '@/lib/client-auth';
+import TrickDots, { TrickDotsScreen } from '@/components/TrickDots';
 
 interface DealerAccount {
   dealer: {
@@ -117,7 +118,7 @@ export default function DealerProfilePage() {
           <p className={styles.sub}>Your dealership details and contact info.</p>
 
           {loading ? (
-            <div className={styles.skeleton} />
+            <TrickDotsScreen />
           ) : error || !account ? (
             <div className={styles.errorBox}>{error || 'Could not load your profile.'}</div>
           ) : (
@@ -205,7 +206,7 @@ export default function DealerProfilePage() {
 
                 <div className={styles.formActions}>
                   <button type="submit" className={styles.saveBtn} disabled={saving}>
-                    {saving ? 'Saving…' : 'Save changes'}
+                    {saving ? <TrickDots size="sm" label="Saving" /> : 'Save changes'}
                   </button>
                   <button type="button" className={styles.signOutBtn} onClick={handleSignOut}>
                     Sign out
