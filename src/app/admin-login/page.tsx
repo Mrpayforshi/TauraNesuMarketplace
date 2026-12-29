@@ -7,6 +7,7 @@ import { warmRoute } from '@/lib/warm-route';
 import AuthShell from '@/components/auth/AuthShell';
 import PasswordLine, { PasswordLineHandle } from '@/components/auth/PasswordLine';
 import styles from '@/components/auth/auth.module.css';
+import TrickDots from '@/components/TrickDots';
 
 export default function AdminLoginPage() {
   const router = useRouter();
@@ -121,7 +122,7 @@ export default function AdminLoginPage() {
         <p className={`${styles.message} ${styles.fade}`} aria-live="polite">{error}</p>
 
         <button type="submit" className={`${styles.submit} ${styles.fade}`} disabled={loading}>
-          {loading ? 'Checking…' : 'Sign in'}
+          {loading ? <TrickDots size="sm" label="Checking" /> : 'Sign in'}
         </button>
       </form>
     </AuthShell>
