@@ -14,6 +14,7 @@ import {
   TransactionModal,
 } from '../modals';
 import styles from './view.module.css';
+import { TrickDotsScreen } from '@/components/TrickDots';
 
 function formatDate(iso: string) {
   return new Date(iso).toLocaleDateString('en-GB', { day: '2-digit', month: 'short', year: 'numeric' });
@@ -90,7 +91,7 @@ export default function AdminSubmissionViewPage() {
   if (loading) {
     return (
       <main className={styles.root}>
-        <div className={styles.skeleton} />
+        <TrickDotsScreen />
       </main>
     );
   }
