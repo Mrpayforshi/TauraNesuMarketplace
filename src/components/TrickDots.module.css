@@ -2,8 +2,8 @@
    Pure CSS, so it moves before the page's JavaScript has loaded. */
 .dots { display: block; flex-shrink: 0; overflow: visible; }
 .sm { display: inline-block; width: 40px; height: 39px; margin: -12px 0; vertical-align: middle; }
-.md { width: 96px; height: 93px; }
-.lg { width: 140px; height: 136px; }
+.md { width: 48px; height: 47px; }
+.lg { width: 72px; height: 70px; }
 
 .dot { animation: 5.4s linear infinite; }
 .a { fill: var(--blue); animation-name: a; transform: translate(-24px, 0); }
