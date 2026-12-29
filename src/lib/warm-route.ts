@@ -17,6 +17,10 @@ const MIN_SHOW_MS = 400;
 
 const sleep = (ms: number) => new Promise(resolve => setTimeout(resolve, ms));
 
+// The screen being loaded right now, so the sign-in dots can dance until it arrives.
+let pending: Promise<unknown> = Promise.resolve();
+export const screenReady = () => pending;
+
 /**
  * Loads the next screen (page and data) in the background. Call it as soon as
  * success is confirmed, then await the returned function when the animation is
@@ -25,5 +29,7 @@ const sleep = (ms: number) => new Promise(resolve => setTimeout(resolve, ms));
 export function warmRoute(router: ReturnType<typeof useRouter>, path: string) {
   router.prefetch(path, { kind: PrefetchKind.FULL });
   const data = Promise.all((SCREEN_DATA[path.split('?')[0]] ?? []).map(preload));
-  return () => Promise.all([sleep(MIN_SHOW_MS), Promise.race([data, sleep(MAX_WAIT_MS)])]);
+  const loaded = Promise.race([data, sleep(MAX_WAIT_MS)]);
+  pending = loaded;
+  return () => Promise.all([sleep(MIN_SHOW_MS), loaded]);
 }
