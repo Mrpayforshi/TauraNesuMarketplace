@@ -1,4 +1,4 @@
-'use client';
+  'use client';
 
 import { useCallback, useEffect, useState } from 'react';
 import Link from 'next/link';
@@ -8,6 +8,7 @@ import { IconStorefront } from '@/components/icons';
 import { Bars, Calendar, Donut } from './charts';
 import HelpMenu from './HelpMenu';
 import styles from './portal.module.css';
+import { TrickDotsScreen } from '@/components/TrickDots';
 
 interface Viewing {
   id: string;
@@ -84,7 +85,7 @@ export default function DealerOverview() {
         <Link href="/dealer/listings/new" className={styles.cta}>+ New listing</Link>
       </header>
       {error && <p className={styles.error} role="alert">{error}</p>}
-      {!data ? <p className={styles.muted}>Loading your figures…</p> : (
+      {!data ? <TrickDotsScreen label="Loading your figures" /> : (
         <>
           <section className={styles.card} aria-label="Your dealership">
             <div className={styles.row} style={{ alignItems: 'center' }}>
