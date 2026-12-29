@@ -5,6 +5,7 @@ import { useRouter } from 'next/navigation';
 import Link from 'next/link';
 import { authFetch, clearAccessToken } from '@/lib/client-auth';
 import styles from './admin-listings.module.css';
+import TrickDots, { TrickDotsScreen } from '@/components/TrickDots';
 
 interface Listing {
   id: string;
@@ -311,9 +312,7 @@ export default function AdminListingsPage() {
         </div>
 
         {loading ? (
-          <div className={styles.skeletonList}>
-            {[1, 2, 3, 4, 5].map(i => <div key={i} className={styles.skeletonRow} />)}
-          </div>
+          <TrickDotsScreen />
         ) : error ? (
           <div className={styles.errorBox}>
             <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
@@ -399,7 +398,7 @@ export default function AdminListingsPage() {
                             onClick={() => handleApprove(listing)}
                             disabled={actioningId === listing.id}
                           >
-                            {actioningId === listing.id ? 'Approving…' : 'Approve'}
+                            {actioningId === listing.id ? <TrickDots size="sm" label="Approving" /> : 'Approve'}
                           </button>
                           <button
                             type="button"
@@ -449,7 +448,7 @@ export default function AdminListingsPage() {
                 Cancel
               </button>
               <button type="button" className={styles.modalDangerBtn} onClick={confirmReject} disabled={rejectSaving}>
-                {rejectSaving ? 'Rejecting…' : 'Reject listing'}
+                {rejectSaving ? <TrickDots size="sm" label="Rejecting" /> : 'Reject listing'}
               </button>
             </div>
           </div>
@@ -596,7 +595,7 @@ export default function AdminListingsPage() {
                 Cancel
               </button>
               <button type="button" className={styles.modalSaveBtn} onClick={saveAddListing} disabled={addListingSaving}>
-                {addListingSaving ? 'Creating…' : 'Create listing'}
+                {addListingSaving ? <TrickDots size="sm" label="Creating" /> : 'Create listing'}
               </button>
             </div>
           </div>
