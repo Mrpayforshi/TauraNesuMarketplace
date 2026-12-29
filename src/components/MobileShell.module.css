@@ -1,6 +1,6 @@
 /* ============================================================
    MOBILE APP SHELL
-   Everything here is phone-only except the progress bar.
+   Everything here is phone-only.
    ============================================================ */
 
 .root {
@@ -13,27 +13,6 @@
 .backdrop,
 .sheet {
   display: none;
-}
-
-/* ── Progress bar (all sizes) ── */
-.progress {
-  position: fixed;
-  top: 0;
-  left: 0;
-  right: 0;
-  height: 3px;
-  z-index: 300;
-  pointer-events: none;
-  opacity: 0;
-  transition: opacity 0.25s ease;
-}
-.progress[data-visible='true'] { opacity: 1; }
-
-.progressBar {
-  height: 100%;
-  background: var(--blue);
-  box-shadow: 0 0 10px rgba(255, 206, 27, 0.7);
-  transition: width 0.25s linear;
 }
 
 /* ── Screen transitions ── */
@@ -257,7 +236,7 @@
 @media (prefers-reduced-motion: reduce) {
   .enterForward,
   .enterBack { animation: none !important; }
-  .sheet, .backdrop, .progressBar { transition: none !important; }
+  .sheet, .backdrop { transition: none !important; }
 }
 
 /* ── Admin and dealer areas (their bars live in PortalBars) ── */
