@@ -6,6 +6,7 @@ import Link from 'next/link';
 import Navbar from '@/components/Navbar';
 import styles from './edit.module.css';
 import { authFetch, clearAccessToken } from '@/lib/client-auth';
+import TrickDots, { TrickDotsScreen } from '@/components/TrickDots';
 
 /* ── Constants ── */
 const BODY_TYPES = ['suv', 'sedan', 'hatchback', 'pickup', 'minivan', 'truck', 'bus'] as const;
@@ -310,10 +311,7 @@ export default function EditListingPage() {
       <>
         <Navbar />
         <main className={styles.root}>
-          <div className={styles.loadingState}>
-            <span className={styles.loadingSpinner} />
-            <p>Loading listing…</p>
-          </div>
+          <TrickDotsScreen label="Loading listing" />
         </main>
       </>
     );
@@ -576,7 +574,7 @@ export default function EditListingPage() {
               <div className={styles.actions}>
                 <Link href="/dealer/dashboard" className={styles.cancelBtn}>Cancel</Link>
                 <button className={styles.primaryBtn} onClick={handleSave} disabled={saving}>
-                  {saving ? <><span className={styles.btnSpinner} /> Saving…</> : 'Save Changes'}
+                  {saving ? <TrickDots size="sm" label="Saving" /> : 'Save Changes'}
                 </button>
               </div>
             </div>
@@ -616,7 +614,7 @@ export default function EditListingPage() {
                           title="Remove photo"
                         >
                           {deletingId === img.id
-                            ? <span className={styles.miniSpinner} />
+                            ? <TrickDots size="sm" label="Removing" />
                             : (
                               <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="3">
                                 <line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/>
@@ -690,7 +688,7 @@ export default function EditListingPage() {
                 {newFiles.length > 0 && (
                   <button className={styles.primaryBtn} onClick={handleUpload} disabled={uploading}>
                     {uploading
-                      ? <><span className={styles.btnSpinner} /> Uploading…</>
+                      ? <TrickDots size="sm" label="Uploading" />
                       : `Upload ${newFiles.length} Photo${newFiles.length !== 1 ? 's' : ''}`}
                   </button>
                 )}
