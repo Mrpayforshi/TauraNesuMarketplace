@@ -1,9 +1,10 @@
-'use client';
+    'use client';
 
 import { useState, useEffect, useMemo } from 'react';
 import { useRouter } from 'next/navigation';
 import { authFetch, clearAccessToken } from '@/lib/client-auth';
 import styles from './admin-dealers.module.css';
+import TrickDots, { TrickDotsScreen } from '@/components/TrickDots';
 
 interface Dealer {
   id: string;
@@ -338,9 +339,7 @@ export default function AdminDealersPage() {
         </div>
 
         {loading ? (
-          <div className={styles.skeletonList}>
-            {[1, 2, 3, 4, 5].map(i => <div key={i} className={styles.skeletonRow} />)}
-          </div>
+          <TrickDotsScreen />
         ) : error ? (
           <div className={styles.errorBox}>
             <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
@@ -392,7 +391,7 @@ export default function AdminDealersPage() {
                           onClick={() => handleApprove(dealer)}
                           disabled={actioningId === dealer.id}
                         >
-                          {actioningId === dealer.id ? 'Approving…' : 'Approve'}
+                          {actioningId === dealer.id ? <TrickDots size="sm" label="Approving" /> : 'Approve'}
                         </button>
                       )}
                       {dealer.status === 'active' && (
@@ -412,7 +411,7 @@ export default function AdminDealersPage() {
                           onClick={() => handleApprove(dealer)}
                           disabled={actioningId === dealer.id}
                         >
-                          {actioningId === dealer.id ? 'Reactivating…' : 'Reactivate'}
+                          {actioningId === dealer.id ? <TrickDots size="sm" label="Reactivating" /> : 'Reactivate'}
                         </button>
                       )}
                       <button type="button" className={styles.editBtn} onClick={() => openEdit(dealer)}>
@@ -501,7 +500,7 @@ export default function AdminDealersPage() {
                 Cancel
               </button>
               <button type="button" className={styles.modalSaveBtn} onClick={saveEdit} disabled={editSaving}>
-                {editSaving ? 'Saving…' : 'Save changes'}
+                {editSaving ? <TrickDots size="sm" label="Saving" /> : 'Save changes'}
               </button>
             </div>
           </div>
@@ -533,7 +532,7 @@ export default function AdminDealersPage() {
                 Cancel
               </button>
               <button type="button" className={styles.modalDangerBtn} onClick={confirmSuspend} disabled={suspendSaving}>
-                {suspendSaving ? 'Suspending…' : 'Suspend dealer'}
+                {suspendSaving ? <TrickDots size="sm" label="Suspending" /> : 'Suspend dealer'}
               </button>
             </div>
           </div>
@@ -717,7 +716,7 @@ export default function AdminDealersPage() {
                 Cancel
               </button>
               <button type="button" className={styles.modalSaveBtn} onClick={saveAddDealer} disabled={addSaving}>
-                {addSaving ? 'Creating…' : 'Create dealer'}
+                {addSaving ? <TrickDots size="sm" label="Creating" /> : 'Create dealer'}
               </button>
             </div>
           </div>
@@ -803,7 +802,7 @@ export default function AdminDealersPage() {
                 Cancel
               </button>
               <button type="button" className={styles.modalSaveBtn} onClick={saveCredentials} disabled={credSaving}>
-                {credSaving ? 'Saving…' : credentialsTarget.auth_user_id ? 'Reset login' : 'Create login'}
+                {credSaving ? <TrickDots size="sm" label="Saving" /> : credentialsTarget.auth_user_id ? 'Reset login' : 'Create login'}
               </button>
             </div>
           </div>
