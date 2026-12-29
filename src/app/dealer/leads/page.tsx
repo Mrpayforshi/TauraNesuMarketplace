@@ -6,6 +6,7 @@ import Navbar from '@/components/Navbar';
 import DealerNav from '@/components/DealerNav';
 import styles from './leads.module.css';
 import { authFetch, clearAccessToken } from '@/lib/client-auth';
+import TrickDots, { TrickDotsScreen } from '@/components/TrickDots';
 
 // ─── Types ──────────────────────────────────────────────────────────────────
 
@@ -212,9 +213,7 @@ export default function DealerLeadsPage() {
           )}
 
           {loading ? (
-            <div className={styles.skeletonList}>
-              {[1, 2, 3].map((i) => <div key={i} className={styles.skeletonRow} />)}
-            </div>
+            <TrickDotsScreen />
           ) : loadError ? (
             <div className={styles.errorBox}>
               <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
@@ -326,7 +325,7 @@ function LeadRow({
               <>
                 <button className={styles.approveBtn} onClick={onAccept} disabled={acting}>
                   {acting ? (
-                    <span className={styles.miniSpinner} />
+                    <TrickDots size="sm" label="Accepting" />
                   ) : (
                     'Accept'
                   )}
@@ -535,7 +534,7 @@ function MarkSoldModal({
             Cancel
           </button>
           <button className={styles.modalPrimaryBtn} onClick={submit} disabled={saving || !validDeal}>
-            {saving ? 'Reporting…' : 'Report Sale'}
+            {saving ? <TrickDots size="sm" label="Reporting" /> : 'Report Sale'}
           </button>
         </div>
       </div>
