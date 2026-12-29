@@ -6,6 +6,7 @@ import { authFetch, clearAccessToken } from '@/lib/client-auth';
 import { normalizeZimPhone } from '@/lib/phone-auth';
 import { fmtWhen } from '@/lib/harare';
 import styles from '@/components/portal/portal.module.css';
+import { TrickDotsScreen } from '@/components/TrickDots';
 
 interface Request {
   id: string;
@@ -53,7 +54,7 @@ export default function AdminHelpPage() {
     <main className={styles.page}>
       <header className={styles.bar}><h1 className={styles.title}>Help requests</h1></header>
       {error && <p className={styles.error} role="alert">{error}</p>}
-      {loading ? <p className={styles.muted}>Loading…</p>
+      {loading ? <TrickDotsScreen />
         : requests.length === 0 ? <p className={styles.muted}>No help requests yet.</p>
         : requests.map(r => <Card key={r.id} r={r} save={save} />)}
     </main>
