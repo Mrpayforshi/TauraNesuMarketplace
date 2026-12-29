@@ -7,6 +7,7 @@ import Navbar from '@/components/Navbar';
 import { authFetch, clearAccessToken } from '@/lib/client-auth';
 import ListingDetailView, { ListingDetailData } from '@/components/listing-detail/ListingDetailView';
 import styles from './view.module.css';
+import TrickDots, { TrickDotsScreen } from '@/components/TrickDots';
 
 export default function DealerListingViewPage() {
   const params = useParams();
@@ -69,9 +70,7 @@ export default function DealerListingViewPage() {
       <Navbar />
       <main className={styles.root}>
         {loading ? (
-          <div className={styles.stateWrap}>
-            <div className={styles.skeleton} />
-          </div>
+          <TrickDotsScreen />
         ) : error ? (
           <div className={styles.stateWrap}>
             <div className={styles.errorBox}>{error}</div>
@@ -96,7 +95,7 @@ export default function DealerListingViewPage() {
                 </Link>
                 {listing.status !== 'deleted' && (
                   <button type="button" className={styles.deleteBtn} onClick={handleDelete} disabled={deleting}>
-                    {deleting ? 'Archiving…' : 'Archive listing'}
+                    {deleting ? <TrickDots size="sm" label="Archiving" /> : 'Archive listing'}
                   </button>
                 )}
               </>
