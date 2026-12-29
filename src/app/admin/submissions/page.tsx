@@ -16,6 +16,7 @@ import {
   SendLeadsModal,
   TransactionModal,
 } from './modals';
+import { TrickDotsScreen } from '@/components/TrickDots';
 
 const TABS: { key: SubmissionStatus; label: string }[] = [
   { key: 'pending', label: 'Pending' },
@@ -156,11 +157,7 @@ export default function AdminSubmissionsPage() {
         )}
 
         {loading ? (
-          <div className={styles.skeletonList}>
-            {[...Array(4)].map((_, i) => (
-              <div key={i} className={styles.skeletonRow} />
-            ))}
-          </div>
+          <TrickDotsScreen />
         ) : visibleSubmissions.length === 0 ? (
           <div className={styles.emptyState}>
             <p>No submissions in this stage.</p>
