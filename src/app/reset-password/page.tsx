@@ -9,6 +9,7 @@ import PasswordLine, { PasswordLineHandle } from '@/components/auth/PasswordLine
 import { passwordStrength } from '@/components/auth/strength';
 import { clearAccessToken } from '@/lib/client-auth';
 import styles from '@/components/auth/auth.module.css';
+import TrickDots from '@/components/TrickDots';
 
 // Supabase sends the person back here as /reset-password#access_token=...&type=recovery
 // (or #error=...&error_description=... if the link is expired/used). The
@@ -156,7 +157,7 @@ export default function ResetPasswordPage() {
           <p className={`${styles.message} ${styles.fade}`} aria-live="polite">{error}</p>
 
           <button type="submit" className={`${styles.submit} ${styles.fade}`} disabled={loading}>
-            {loading ? 'Saving…' : 'Update password'}
+            {loading ? <TrickDots size="sm" label="Saving" /> : 'Update password'}
           </button>
         </form>
       )}
