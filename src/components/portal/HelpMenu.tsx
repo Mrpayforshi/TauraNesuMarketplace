@@ -3,6 +3,7 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { authFetch } from '@/lib/client-auth';
 import styles from './portal.module.css';
+import TrickDots from '@/components/TrickDots';
 
 const TOPICS = ['Listing', 'Photos', 'Viewings', 'My account', 'Something else'];
 
@@ -86,7 +87,7 @@ export default function HelpMenu() {
             What happened?
             <textarea className={styles.field} rows={4} value={message} maxLength={2000} required onChange={e => setMessage(e.target.value)} />
           </label>
-          <button type="submit" className={styles.cta} disabled={busy}>{busy ? 'Sending…' : 'Send to admin'}</button>
+          <button type="submit" className={styles.cta} disabled={busy}>{busy ? <TrickDots size="sm" label="Sending" /> : 'Send to admin'}</button>
           {note && <p className={styles.muted} role="status">{note}</p>}
           {whatsapp && <a className={styles.ghost} href={whatsapp} target="_blank" rel="noopener noreferrer">Chat on WhatsApp instead</a>}
           {requests.length > 0 && (
