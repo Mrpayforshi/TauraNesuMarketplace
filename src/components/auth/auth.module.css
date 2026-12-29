@@ -61,27 +61,41 @@
 }
 .input:focus { border-color: var(--blue); }
 
-/* ── password line ── */
-.passwordField { display: flex; flex-direction: column; gap: 8px; }
-.lineWrap { position: relative; }
-.lineSvg { display: block; width: 100%; overflow: visible; position: relative; z-index: 1; pointer-events: none; }
-.lineInput {
-  position: absolute;
-  inset: -4px 0;
-  width: 100%;
-  background: transparent;
-  border: 0;
-  outline: none;
-  text-align: center;
-  font-size: 1rem;
+/* ── password box ── */
+.passwordField { display: flex; flex-direction: column; gap: 6px; }
+.boxWrap { position: relative; }
+.passInput { caret-color: var(--blue); transition: border-color 0.2s, background 0.3s, color 0.15s; }
+.passInput:focus { border-color: var(--blue); }
+
+/* While the dots are out, the box steps back and they take the stage. */
+.boxWrap[data-out] .passInput {
   color: transparent;
-  caret-color: transparent;
-}
-.lineInput::selection { background: transparent; }
-/* Stop the browser painting autofilled text over the line. */
-.lineInput:-webkit-autofill {
   -webkit-text-fill-color: transparent;
-  transition: background-color 9999s;
+  caret-color: transparent;
+  background: transparent;
+  border-color: transparent !important;
+}
+.card:has([data-out]) .fade { opacity: 0.15; }
+.won.root .card:has([data-out]) .fade { opacity: 0; }
+/* One set of dots at a time: the button's own loader steps aside. */
+.card:has([data-out]) .submit { opacity: 0; }
+
+.stage {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 1px;
+  height: 1px;
+  overflow: visible;
+  pointer-events: none;
+  z-index: 2;
+}
+
+.wrong .passInput, .wrong .passInput:focus { border-color: #f87171; }
+.shake { animation: shake 0.4s ease; }
+@keyframes shake {
+  20%, 60% { transform: translateX(-7px); }
+  40%, 80% { transform: translateX(7px); }
 }
 
 .textBtn, .link {
@@ -153,5 +167,5 @@
 
 @media (prefers-reduced-motion: reduce) {
   .fade, .card { transition: none; }
-  .welcome { animation: none; }
+  .welcome, .shake { animation: none; }
 }
