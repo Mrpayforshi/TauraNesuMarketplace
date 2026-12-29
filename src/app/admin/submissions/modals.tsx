@@ -3,6 +3,7 @@
 import { useState } from 'react';
 import { authFetch } from '@/lib/client-auth';
 import styles from './admin-submissions.module.css';
+import TrickDots from '@/components/TrickDots';
 
 // ─── Shared types ───────────────────────────────────────────────────────────
 
@@ -180,7 +181,7 @@ export function ValuationModal({
             Cancel
           </button>
           <button className={styles.modalPrimaryBtn} onClick={submit} disabled={saving}>
-            {saving ? 'Saving…' : 'Save Valuation'}
+            {saving ? <TrickDots size="sm" label="Saving" /> : 'Save Valuation'}
           </button>
         </div>
       </div>
@@ -265,7 +266,7 @@ export function RejectModal({
             Cancel
           </button>
           <button className={styles.modalDangerBtn} onClick={submit} disabled={saving}>
-            {saving ? 'Rejecting…' : 'Reject'}
+            {saving ? <TrickDots size="sm" label="Rejecting" /> : 'Reject'}
           </button>
         </div>
       </div>
@@ -373,7 +374,7 @@ export function SendLeadsModal({
             Cancel
           </button>
           <button className={styles.modalPrimaryBtn} onClick={submit} disabled={saving}>
-            {saving ? 'Sending…' : 'Send Leads'}
+            {saving ? <TrickDots size="sm" label="Sending" /> : 'Send Leads'}
           </button>
         </div>
       </div>
@@ -521,7 +522,7 @@ export function TransactionModal({
                 Cancel
               </button>
               <button className={styles.modalPrimaryBtn} onClick={createTransaction} disabled={saving}>
-                {saving ? 'Saving…' : 'Create Transaction'}
+                {saving ? <TrickDots size="sm" label="Saving" /> : 'Create Transaction'}
               </button>
             </div>
           </>
@@ -546,7 +547,7 @@ export function TransactionModal({
                 onClick={() => closeTransaction('completed')}
                 disabled={saving}
               >
-                {saving ? 'Closing…' : 'Mark Closed'}
+                {saving ? <TrickDots size="sm" label="Closing" /> : 'Mark Closed'}
               </button>
             </div>
           </>
