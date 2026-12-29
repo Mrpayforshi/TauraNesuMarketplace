@@ -1,4 +1,4 @@
-'use client';
+   'use client';
 
 import { useState, useEffect, useRef, useCallback, ChangeEvent, FormEvent } from 'react';
 import { useRouter } from 'next/navigation';
@@ -10,6 +10,7 @@ import { setAccessToken } from '@/lib/client-auth';
 import { warmRoute } from '@/lib/warm-route';
 import { normalizeBuyerPhone, safeNext } from '@/lib/buyer-phone';
 import styles from '@/components/auth/auth.module.css';
+import TrickDots from '@/components/TrickDots';
 
 export default function SignupPage() {
   const router = useRouter();
@@ -183,7 +184,7 @@ export default function SignupPage() {
         </p>
 
         <button type="submit" className={`${styles.submit} ${styles.fade}`} disabled={loading}>
-          {loading ? 'Checking…' : 'Create account'}
+          {loading ? <TrickDots size="sm" label="Checking" /> : 'Create account'}
         </button>
       </form>
     </AuthShell>
