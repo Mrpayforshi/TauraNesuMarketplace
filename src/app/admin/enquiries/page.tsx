@@ -7,6 +7,7 @@ import { authFetch, clearAccessToken } from '@/lib/client-auth';
 import { normalizeZimPhone } from '@/lib/phone-auth';
 import { fmtWhen, fromLocalInput, toLocalInput, workingHoursSince } from '@/lib/harare';
 import styles from './enquiries.module.css';
+import { TrickDotsScreen } from '@/components/TrickDots';
 
 const STATUSES = [
   { key: 'new', label: 'New' },
@@ -153,7 +154,7 @@ export default function AdminEnquiriesPage() {
 
       {error && <p className={styles.error} role="alert">{error}</p>}
       {loading ? (
-        <p className={styles.empty}>Loading…</p>
+        <TrickDotsScreen />
       ) : shown.length === 0 ? (
         <p className={styles.empty}>No enquiries here yet.</p>
       ) : (
