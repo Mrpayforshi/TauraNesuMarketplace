@@ -6,6 +6,7 @@ import { useState, ChangeEvent, FormEvent } from 'react';
 import Link from 'next/link';
 import AuthShell from '@/components/auth/AuthShell';
 import styles from '@/components/auth/auth.module.css';
+import TrickDots from '@/components/TrickDots';
 
 export default function ForgotPasswordPage() {
   const [email, setEmail] = useState('');
@@ -77,7 +78,7 @@ export default function ForgotPasswordPage() {
           <p className={styles.message} aria-live="polite">{error}</p>
 
           <button type="submit" className={styles.submit} disabled={loading}>
-            {loading ? 'Sending…' : 'Send reset link'}
+            {loading ? <TrickDots size="sm" label="Sending" /> : 'Send reset link'}
           </button>
 
           <p className={styles.hint}>
