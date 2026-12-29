@@ -4,6 +4,7 @@ import { useEffect, useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { authFetch, clearAccessToken } from '@/lib/client-auth';
 import styles from './settings.module.css';
+import TrickDots from '@/components/TrickDots';
 
 const FIELDS = [
   { key: 'contact_phone', label: 'Phone number', hint: 'Shown on the Contact page', placeholder: '0771234567' },
@@ -84,7 +85,7 @@ export default function AdminSettingsPage() {
         ))}
         {message && <p className={message.ok ? styles.ok : styles.error}>{message.text}</p>}
         <button type="submit" className={styles.button} disabled={!loaded || saving}>
-          {saving ? 'Saving…' : 'Save changes'}
+          {saving ? <TrickDots size="sm" label="Saving" /> : 'Save changes'}
         </button>
       </form>
     </main>
