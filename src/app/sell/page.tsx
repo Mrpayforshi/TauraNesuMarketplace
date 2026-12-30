@@ -3,8 +3,8 @@
 import { useState, useEffect, useRef, ChangeEvent, FormEvent, DragEvent } from 'react';
 import { useRouter } from 'next/navigation';
 import Navbar from '@/components/Navbar';
-import styles from './sell.module.css';
 import TrickDots from '@/components/TrickDots';
+import styles from './sell.module.css';
 
 const MAKES = [
   'Toyota','Honda','BMW','Mercedes-Benz','Audi','Volkswagen',
@@ -14,622 +14,458 @@ const MAKES = [
 const CURRENT_YEAR = new Date().getFullYear();
 const YEARS = Array.from({ length: CURRENT_YEAR - 1979 }, (_, i) => CURRENT_YEAR - i);
 
-// Must match src/app/api/submissions/[id]/images/route.ts exactly
-const MIN_IMAGES = 4;
+// The first four are required, matching the 4-photo minimum in
+// src/app/api/submissions/[id]/images/route.ts
+const SHOTS = [
+  { name: 'Front', note: 'Cover photo', required: true },
+  { name: 'Back', note: 'Required', required: true },
+  { name: 'Side', note: 'Required', required: true },
+  { name: 'Inside', note: 'Required', required: true },
+  { name: 'Dashboard', note: 'Shows mileage', required: false },
+  { name: 'Engine', note: 'Optional', required: false },
+];
 const MAX_IMAGES = 20;
-const MAX_SIZE_BYTES = 5 * 1024 * 1024; // 5MB
+const MAX_EXTRAS = MAX_IMAGES - SHOTS.length;
 const ALLOWED_TYPES = ['image/jpeg', 'image/png', 'image/jpg', 'image/webp'];
+const MAX_ORIGINAL_BYTES = 25 * 1024 * 1024;
+// The host rejects requests over 4.5MB, and every photo goes up in one request.
+const UPLOAD_BUDGET_BYTES = 4 * 1024 * 1024;
 
-type Step = 1 | 2 | 3 | 4;
+const INTENTS = [
+  { value: 'sell', label: 'Sell it' },
+  { value: 'trade_in', label: 'Trade in' },
+  { value: 'either', label: 'Either' },
+];
+const TRANSMISSIONS = [
+  { value: 'manual', label: 'Manual' },
+  { value: 'automatic', label: 'Automatic' },
+];
+const FUELS = [
+  { value: 'petrol', label: 'Petrol' },
+  { value: 'diesel', label: 'Diesel' },
+];
+const CONDITIONS = [
+  { value: 'excellent', label: 'Excellent' },
+  { value: 'good', label: 'Good' },
+  { value: 'fair', label: 'Fair' },
+  { value: 'poor', label: 'Poor' },
+];
 
-interface SellFormData {
-  // Step 1 — Car details
-  make: string;
-  model: string;
-  year: string;
-  mileage_km: string;
-  transmission: string;
-  fuel_type: string;
-  colour: string;
-  condition: string;
-  intent: string;
-  known_issues: string;
-  // Step 2 — Pricing & description (asking_price optional, description maps to additional_notes)
-  asking_price: string;
-  additional_notes: string;
-  // Step 4 — Contact
-  seller_name: string;
-  seller_phone: string;
-  seller_whatsapp: string;
-  seller_city: string;
-}
-
-const EMPTY: SellFormData = {
+const EMPTY = {
   make: '', model: '', year: '', mileage_km: '',
   transmission: '', fuel_type: '', colour: '', condition: '',
   intent: 'sell', known_issues: '',
   asking_price: '', additional_notes: '',
   seller_name: '', seller_phone: '', seller_whatsapp: '', seller_city: '',
 };
+type Form = typeof EMPTY;
+type Field = keyof Form;
 
-function validate(data: SellFormData, step: Step): string | null {
-  if (step === 1) {
-    if (!data.make) return 'Please select a make.';
-    if (!data.model.trim()) return 'Please enter the model.';
-    if (!data.year) return 'Please select the year.';
-    if (!data.mileage_km || isNaN(Number(data.mileage_km))) return 'Please enter a valid mileage.';
-    if (!data.transmission) return 'Please select the transmission.';
-    if (!data.fuel_type) return 'Please select the fuel type.';
-    if (!data.colour.trim()) return 'Please enter the colour.';
-    if (!data.condition) return 'Please select the condition.';
-  }
-  if (step === 4) {
-    if (!data.seller_name.trim()) return 'Please enter your name.';
-    if (!data.seller_phone.trim() || data.seller_phone.trim().length < 7) return 'Please enter a valid phone number.';
-    if (!data.seller_city.trim()) return 'Please enter your city.';
-  }
+interface Photo { file: File; url: string; }
+
+/** First thing still missing, top to bottom. `id` is what to scroll to. */
+function findProblem(f: Form, shots: (Photo | null)[]): { id: string; message: string } | null {
+  const missing = SHOTS.filter((s, i) => s.required && !shots[i]).map(s => s.name.toLowerCase());
+  if (missing.length) return { id: 'photos', message: `Add these photos: ${missing.join(', ')}.` };
+  if (!f.make) return { id: 'make', message: 'Choose the make.' };
+  if (!f.model.trim()) return { id: 'model', message: 'Enter the model.' };
+  if (!f.year) return { id: 'year', message: 'Choose the year.' };
+  if (!/^\d+$/.test(f.mileage_km) || Number(f.mileage_km) > 2_000_000) return { id: 'mileage_km', message: 'Enter the mileage in km, numbers only.' };
+  if (!f.colour.trim()) return { id: 'colour', message: 'Enter the colour.' };
+  if (!f.transmission) return { id: 'transmission', message: 'Choose manual or automatic.' };
+  if (!f.fuel_type) return { id: 'fuel_type', message: 'Choose petrol or diesel.' };
+  if (!f.condition) return { id: 'condition', message: 'Choose the condition.' };
+  if (!f.seller_name.trim()) return { id: 'seller_name', message: 'Enter your name.' };
+  if (!f.seller_city.trim()) return { id: 'seller_city', message: 'Enter your city.' };
+  if (f.seller_phone.trim().length < 7) return { id: 'seller_phone', message: 'Enter a phone number we can reach you on.' };
   return null;
 }
 
-function validateFile(file: File): string | null {
-  if (!ALLOWED_TYPES.includes(file.type)) {
-    return `"${file.name}" isn't a supported format. Use JPEG, PNG or WebP.`;
+/** Redraws a photo as a smaller JPEG so that it fits within maxBytes. */
+async function shrink(file: File, maxBytes: number): Promise<File> {
+  const bitmap = await createImageBitmap(file, { imageOrientation: 'from-image' });
+  const canvas = document.createElement('canvas');
+  let edge = 1600;
+  let quality = 0.82;
+  let blob: Blob | null = null;
+
+  for (let attempt = 0; attempt < 8; attempt++) {
+    const scale = Math.min(1, edge / Math.max(bitmap.width, bitmap.height));
+    canvas.width = Math.round(bitmap.width * scale);
+    canvas.height = Math.round(bitmap.height * scale);
+    const ctx = canvas.getContext('2d')!;
+    ctx.fillStyle = '#fff';
+    ctx.fillRect(0, 0, canvas.width, canvas.height);
+    ctx.drawImage(bitmap, 0, 0, canvas.width, canvas.height);
+    blob = await new Promise<Blob | null>(done => canvas.toBlob(done, 'image/jpeg', quality));
+    if (blob && blob.size <= maxBytes) break;
+    edge = Math.round(edge * 0.85);
+    quality = Math.max(0.6, quality - 0.05);
   }
-  if (file.size > MAX_SIZE_BYTES) {
-    return `"${file.name}" is ${(file.size / 1024 / 1024).toFixed(1)}MB — max is 5MB.`;
-  }
-  return null;
+  bitmap.close();
+  if (!blob) throw new Error('Could not read photo');
+  return new File([blob], file.name.replace(/\.\w+$/, '') + '.jpg', { type: 'image/jpeg' });
 }
 
 export default function SellPage() {
   const router = useRouter();
-  const fileInputRef = useRef<HTMLInputElement>(null);
+  const pickerRef = useRef<HTMLInputElement>(null);
+  const targetRef = useRef<number | null>(null); // slot being filled; null = several at once
 
-  const [step, setStep] = useState<Step>(1);
-  const [form, setForm] = useState<SellFormData>(EMPTY);
-  const [error, setError] = useState('');
-  const [loading, setLoading] = useState(false);
-
-  // Photos
-  const [images, setImages] = useState<File[]>([]);
-  const [previews, setPreviews] = useState<string[]>([]);
-  const [imageError, setImageError] = useState('');
-  const [dragActive, setDragActive] = useState(false);
-
-  // Set once the submission record is created, so a retry of a failed
-  // photo upload doesn't create a duplicate submission.
+  const [form, setForm] = useState<Form>(EMPTY);
+  const [shots, setShots] = useState<(Photo | null)[]>(() => SHOTS.map(() => null));
+  const [extras, setExtras] = useState<Photo[]>([]);
+  const [photoError, setPhotoError] = useState('');
+  const [problem, setProblem] = useState<{ id: string; message: string } | null>(null);
+  const [sendError, setSendError] = useState('');
+  const [sending, setSending] = useState(false);
+  // Set once the record is created, so retrying failed photos doesn't duplicate it.
   const [submissionId, setSubmissionId] = useState<string | null>(null);
 
-  useEffect(() => {
-    const urls = images.map(file => URL.createObjectURL(file));
-    setPreviews(urls);
-    return () => urls.forEach(url => URL.revokeObjectURL(url));
-  }, [images]);
+  // Free the preview URLs when leaving the page.
+  const photosRef = useRef<Photo[]>([]);
+  photosRef.current = [...shots.filter((p): p is Photo => !!p), ...extras];
+  useEffect(() => () => photosRef.current.forEach(p => URL.revokeObjectURL(p.url)), []);
 
+  function set(name: Field, value: string) {
+    setForm(prev => ({ ...prev, [name]: value }));
+    setProblem(null);
+  }
   function update(e: ChangeEvent<HTMLInputElement | HTMLSelectElement | HTMLTextAreaElement>) {
-    setForm(prev => ({ ...prev, [e.target.name]: e.target.value }));
-    setError('');
+    set(e.target.name as Field, e.target.value);
   }
 
-  function addFiles(fileList: FileList | File[]) {
-    const incoming = Array.from(fileList);
-    const errors: string[] = [];
-    const accepted: File[] = [];
-
-    for (const file of incoming) {
-      const fileErr = validateFile(file);
-      if (fileErr) { errors.push(fileErr); continue; }
-      accepted.push(file);
+  function addFiles(list: FileList, slot: number | null) {
+    const good: Photo[] = [];
+    let error = '';
+    for (const file of Array.from(list)) {
+      if (!ALLOWED_TYPES.includes(file.type)) error = `${file.name} isn't a JPEG, PNG or WebP photo.`;
+      else if (file.size > MAX_ORIGINAL_BYTES) error = `${file.name} is over 25MB.`;
+      else good.push({ file, url: URL.createObjectURL(file) });
     }
 
-    setImages(prev => {
-      const existingKeys = new Set(prev.map(f => `${f.name}-${f.size}`));
-      const deduped = accepted.filter(f => !existingKeys.has(`${f.name}-${f.size}`));
-      const room = Math.max(MAX_IMAGES - prev.length, 0);
-      const toAdd = deduped.slice(0, room);
-      if (deduped.length > toAdd.length) {
-        errors.push(`Maximum ${MAX_IMAGES} photos allowed — some files were skipped.`);
-      }
-      return [...prev, ...toAdd];
-    });
-
-    setImageError(errors[0] || '');
+    const nextShots = [...shots];
+    const nextExtras = [...extras];
+    if (slot !== null && good.length) {
+      const old = nextShots[slot];
+      if (old) URL.revokeObjectURL(old.url);
+      nextShots[slot] = good.shift()!;
+    }
+    // Anything left fills the empty slots in order, then the extras.
+    for (const photo of good) {
+      const empty = nextShots.indexOf(null);
+      if (empty !== -1) nextShots[empty] = photo;
+      else if (nextExtras.length < MAX_EXTRAS) nextExtras.push(photo);
+      else { URL.revokeObjectURL(photo.url); error = `You can send up to ${MAX_IMAGES} photos.`; }
+    }
+    setShots(nextShots);
+    setExtras(nextExtras);
+    setPhotoError(error);
+    setProblem(null);
   }
 
-  function removeImage(index: number) {
-    setImages(prev => prev.filter((_, i) => i !== index));
-    setImageError('');
+  function pick(slot: number | null) {
+    targetRef.current = slot;
+    pickerRef.current?.click();
   }
-
-  function onFileInputChange(e: ChangeEvent<HTMLInputElement>) {
-    if (e.target.files && e.target.files.length > 0) addFiles(e.target.files);
+  function onPicked(e: ChangeEvent<HTMLInputElement>) {
+    if (e.target.files?.length) addFiles(e.target.files, targetRef.current);
     e.target.value = '';
   }
-
-  function onDrop(e: DragEvent<HTMLDivElement>) {
+  function onDrop(e: DragEvent, slot: number) {
     e.preventDefault();
-    setDragActive(false);
-    if (e.dataTransfer.files && e.dataTransfer.files.length > 0) addFiles(e.dataTransfer.files);
+    if (e.dataTransfer.files.length) addFiles(e.dataTransfer.files, slot);
   }
-
-  function onDragOver(e: DragEvent<HTMLDivElement>) {
-    e.preventDefault();
-    setDragActive(true);
+  function removeShot(i: number) {
+    URL.revokeObjectURL(shots[i]!.url);
+    setShots(prev => prev.map((p, n) => (n === i ? null : p)));
   }
-
-  function onDragLeave(e: DragEvent<HTMLDivElement>) {
-    e.preventDefault();
-    setDragActive(false);
-  }
-
-  function next(e: FormEvent) {
-    e.preventDefault();
-
-    if (step === 3) {
-      if (images.length < MIN_IMAGES) {
-        setImageError(`Please add at least ${MIN_IMAGES} photos (you have ${images.length}).`);
-        return;
-      }
-      setImageError('');
-      setStep(4);
-      window.scrollTo({ top: 0, behavior: 'smooth' });
-      return;
-    }
-
-    const err = validate(form, step);
-    if (err) { setError(err); return; }
-    setStep(s => (s + 1) as Step);
-    window.scrollTo({ top: 0, behavior: 'smooth' });
-  }
-
-  function back() {
-    setStep(s => (s - 1) as Step);
-    setError('');
-    window.scrollTo({ top: 0, behavior: 'smooth' });
+  function removeExtra(i: number) {
+    URL.revokeObjectURL(extras[i].url);
+    setExtras(prev => prev.filter((_, n) => n !== i));
   }
 
   async function submit(e: FormEvent) {
     e.preventDefault();
-    const err = validate(form, 4);
-    if (err) { setError(err); return; }
-    setLoading(true);
-    setError('');
+    const found = findProblem(form, shots);
+    setProblem(found);
+    setSendError('');
+    if (found) {
+      const el = document.getElementById(found.id);
+      el?.scrollIntoView({ behavior: 'smooth', block: 'center' });
+      (el?.matches('input, select') ? el : el?.querySelector<HTMLElement>('button'))?.focus({ preventScroll: true });
+      return;
+    }
+    setSending(true);
 
     try {
-      let id = submissionId;
-
-      // Only create the submission once — on a retry after a failed photo
-      // upload, reuse the existing id instead of inserting a duplicate row.
-      if (!id) {
-        const payload = {
-          make: form.make,
-          model: form.model.trim(),
-          year: parseInt(form.year),
-          mileage_km: parseInt(form.mileage_km),
-          transmission: form.transmission,
-          fuel_type: form.fuel_type,
-          colour: form.colour.trim(),
-          condition: form.condition,
-          intent: form.intent,
-          known_issues: form.known_issues.trim() || null,
-          seller_name: form.seller_name.trim(),
-          seller_phone: form.seller_phone.trim(),
-          seller_whatsapp: form.seller_whatsapp.trim() || form.seller_phone.trim(),
-          seller_city: form.seller_city.trim(),
-          additional_notes: form.additional_notes.trim() || null,
-        };
-
-        const res = await fetch('/api/submissions', {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify(payload),
-        });
-
-        if (!res.ok) {
-          const data = await res.json();
-          setError(data.error || 'Something went wrong. Please try again.');
-          return;
-        }
-
-        const data = await res.json();
-        id = data.id;
-        setSubmissionId(id);
-      }
-
-      // Have the thank-you page ready while the photos upload.
-      router.prefetch('/sell/success');
-
+      // Shrink first, so a photo we can't read stops us before anything is saved.
+      const photos = photosRef.current;
+      const perPhoto = Math.floor(UPLOAD_BUDGET_BYTES / photos.length);
       const photoData = new FormData();
-      images.forEach(file => photoData.append('images', file));
-
-      const imgRes = await fetch(`/api/submissions/${id}/images`, {
-        method: 'POST',
-        body: photoData,
-      });
-
-      if (!imgRes.ok) {
-        const data = await imgRes.json();
-        setError(
-          (data.error || 'Photos failed to upload.') +
-          ' Your car details were saved — click Submit again to retry the photos.'
-        );
+      try {
+        for (const p of photos) photoData.append('images', await shrink(p.file, perPhoto));
+      } catch {
+        setSendError("One of your photos couldn't be read. Remove it, add it again and resend.");
         return;
       }
 
+      let id = submissionId;
+      if (!id) {
+        const res = await fetch('/api/submissions', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            make: form.make,
+            model: form.model.trim(),
+            year: parseInt(form.year, 10),
+            mileage_km: parseInt(form.mileage_km, 10),
+            transmission: form.transmission,
+            fuel_type: form.fuel_type,
+            colour: form.colour.trim(),
+            condition: form.condition,
+            intent: form.intent,
+            known_issues: form.known_issues.trim() || null,
+            asking_price_usd: form.asking_price ? Number(form.asking_price) : null,
+            additional_notes: form.additional_notes.trim() || null,
+            seller_name: form.seller_name.trim(),
+            seller_phone: form.seller_phone.trim(),
+            seller_whatsapp: form.seller_whatsapp.trim() || form.seller_phone.trim(),
+            seller_city: form.seller_city.trim(),
+          }),
+        });
+        const data = await res.json();
+        if (!res.ok) {
+          setSendError(data.error || 'Your car could not be saved. Please try again.');
+          return;
+        }
+        id = data.id as string;
+        setSubmissionId(id);
+      }
+
+      router.prefetch('/sell/success');
+      const imgRes = await fetch(`/api/submissions/${id}/images`, { method: 'POST', body: photoData });
+      // 409 means an earlier attempt already delivered the photos.
+      if (!imgRes.ok && imgRes.status !== 409) {
+        const data = await imgRes.json().catch(() => ({}));
+        setSendError(`${data.error || 'The photos failed to upload.'} Your car details are saved, so press Send again to retry the photos.`);
+        return;
+      }
       router.push('/sell/success');
     } catch {
-      setError('Network error — please check your connection and try again.');
+      setSendError('No connection. Check your internet and press Send again.');
     } finally {
-      setLoading(false);
+      setSending(false);
     }
   }
 
-  const stepLabels = ['Car Details', 'Pricing & Notes', 'Photos', 'Your Contact'];
+  const title = [form.year, form.make === 'Other' ? '' : form.make, form.model].filter(Boolean).join(' ') || 'Your car';
+  const labelOf = (list: { value: string; label: string }[], value: string) => list.find(o => o.value === value)?.label;
+  const cover = shots[0];
+  const stillNeeded = SHOTS.filter((s, i) => s.required && !shots[i]).length;
+  const bad = (id: string) => (problem?.id === id ? { 'aria-invalid': true as const } : {});
+  const fieldError = (id: string) => problem?.id === id && <p className={styles.fieldError}>{problem.message}</p>;
+
+  function segmented(name: Field, label: string, options: { value: string; label: string }[], wide = false) {
+    return (
+      <fieldset id={name} className={`${styles.field} ${wide ? styles.wide : ''}`}>
+        <legend className={styles.label}>{label}</legend>
+        <div className={`${styles.segments} ${problem?.id === name ? styles.segmentsBad : ''}`}>
+          {options.map(o => (
+            <button
+              key={o.value}
+              type="button"
+              aria-pressed={form[name] === o.value}
+              className={styles.segment}
+              onClick={() => set(name, o.value)}
+            >
+              {o.label}
+            </button>
+          ))}
+        </div>
+        {fieldError(name)}
+      </fieldset>
+    );
+  }
 
   return (
     <>
       <Navbar />
       <main className={styles.root}>
-
-        {/* Hero */}
-        <div className={styles.hero}>
-          <div className={styles.heroInner}>
-            <h1 className={styles.heroTitle}>Sell Your Car</h1>
-            <p className={styles.heroSub}>
-              Fill in the details below and our team will get back to you within 24 hours.
+        <div className={styles.layout}>
+          <form className={styles.form} onSubmit={submit} noValidate>
+            <h1 className={styles.title}>Sell your car</h1>
+            <p className={styles.lead}>
+              We reply within 24 hours. It costs nothing, and your number is never shown publicly.
             </p>
-          </div>
-        </div>
 
-        <div className={styles.container}>
-
-          {/* Progress */}
-          <div className={styles.progress}>
-            {stepLabels.map((label, i) => {
-              const n = (i + 1) as Step;
-              const active = step === n;
-              const done = step > n;
-              return (
-                <div key={n} className={styles.progressItem}>
-                  <div className={`${styles.progressDot} ${done ? styles.done : ''} ${active ? styles.active : ''}`}>
-                    {done ? (
-                      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="3">
-                        <polyline points="20 6 9 17 4 12" />
-                      </svg>
-                    ) : n}
-                  </div>
-                  <span className={`${styles.progressLabel} ${active ? styles.progressLabelActive : ''}`}>{label}</span>
-                  {i < stepLabels.length - 1 && <div className={`${styles.progressLine} ${done ? styles.progressLineDone : ''}`} />}
-                </div>
-              );
-            })}
-          </div>
-
-          {/* Form card */}
-          <div className={styles.card}>
-
-            {/* ── STEP 1: Car Details ── */}
-            {step === 1 && (
-              <form onSubmit={next} noValidate>
-                <h2 className={styles.sectionTitle}>Car Details</h2>
-
-                <div className={styles.row}>
-                  <div className={styles.field}>
-                    <label className={styles.label} htmlFor="make">Make <span className={styles.req}>*</span></label>
-                    <select id="make" name="make" value={form.make} onChange={update} className={styles.select}>
-                      <option value="">Select make</option>
-                      {MAKES.map(m => <option key={m} value={m}>{m}</option>)}
-                    </select>
-                  </div>
-                  <div className={styles.field}>
-                    <label className={styles.label} htmlFor="model">Model <span className={styles.req}>*</span></label>
-                    <input id="model" name="model" value={form.model} onChange={update}
-                      className={styles.input} placeholder="e.g. Corolla, Hilux" maxLength={100} />
-                  </div>
-                </div>
-
-                <div className={styles.row}>
-                  <div className={styles.field}>
-                    <label className={styles.label} htmlFor="year">Year <span className={styles.req}>*</span></label>
-                    <select id="year" name="year" value={form.year} onChange={update} className={styles.select}>
-                      <option value="">Select year</option>
-                      {YEARS.map(y => <option key={y} value={y}>{y}</option>)}
-                    </select>
-                  </div>
-                  <div className={styles.field}>
-                    <label className={styles.label} htmlFor="mileage_km">Mileage (km) <span className={styles.req}>*</span></label>
-                    <input id="mileage_km" name="mileage_km" type="number" value={form.mileage_km} onChange={update}
-                      className={styles.input} placeholder="e.g. 85000" min={0} max={2000000} />
-                  </div>
-                </div>
-
-                <div className={styles.row}>
-                  <div className={styles.field}>
-                    <label className={styles.label}>Transmission <span className={styles.req}>*</span></label>
-                    <div className={styles.chipGroup}>
-                      {['automatic', 'manual'].map(v => (
-                        <label key={v} className={`${styles.chip} ${form.transmission === v ? styles.chipActive : ''}`}>
-                          <input type="radio" name="transmission" value={v} checked={form.transmission === v}
-                            onChange={update} className={styles.srOnly} />
-                          {v.charAt(0).toUpperCase() + v.slice(1)}
-                        </label>
-                      ))}
+            <section id="photos" className={styles.section}>
+              <div className={styles.sectionHead}>
+                <h2 className={styles.heading}>Photos</h2>
+                <span className={styles.status}>{stillNeeded ? `${stillNeeded} more needed` : 'Enough to send'}</span>
+              </div>
+              <div className={styles.shots}>
+                {SHOTS.map((shot, i) => {
+                  const photo = shots[i];
+                  return (
+                    <div key={shot.name} className={styles.shot}>
+                      <button
+                        type="button"
+                        className={styles.shotBtn}
+                        onClick={() => pick(i)}
+                        onDragOver={e => e.preventDefault()}
+                        onDrop={e => onDrop(e, i)}
+                        aria-label={photo ? `Change the ${shot.name} photo` : `Add the ${shot.name} photo`}
+                      >
+                        {photo && <img src={photo.url} alt="" className={styles.shotImg} />}
+                        <span className={photo ? styles.shotTag : styles.shotName}>{shot.name}</span>
+                        {!photo && <span className={styles.shotNote}>{shot.note}</span>}
+                      </button>
+                      {photo && (
+                        <button type="button" className={styles.remove} onClick={() => removeShot(i)} aria-label={`Remove the ${shot.name} photo`}>
+                          ×
+                        </button>
+                      )}
                     </div>
-                  </div>
-                  <div className={styles.field}>
-                    <label className={styles.label}>Fuel Type <span className={styles.req}>*</span></label>
-                    <div className={styles.chipGroup}>
-                      {['petrol', 'diesel'].map(v => (
-                        <label key={v} className={`${styles.chip} ${form.fuel_type === v ? styles.chipActive : ''}`}>
-                          <input type="radio" name="fuel_type" value={v} checked={form.fuel_type === v}
-                            onChange={update} className={styles.srOnly} />
-                          {v.charAt(0).toUpperCase() + v.slice(1)}
-                        </label>
-                      ))}
+                  );
+                })}
+                {extras.map((photo, i) => (
+                  <div key={photo.url} className={styles.shot}>
+                    <div className={styles.shotBtn}>
+                      <img src={photo.url} alt={`Extra photo ${i + 1}`} className={styles.shotImg} />
                     </div>
+                    <button type="button" className={styles.remove} onClick={() => removeExtra(i)} aria-label={`Remove extra photo ${i + 1}`}>
+                      ×
+                    </button>
                   </div>
-                </div>
+                ))}
+              </div>
+              <button type="button" className={styles.textBtn} onClick={() => pick(null)}>
+                Add several photos at once
+              </button>
+              <input ref={pickerRef} type="file" accept={ALLOWED_TYPES.join(',')} multiple onChange={onPicked} hidden />
+              {photoError && <p className={styles.fieldError}>{photoError}</p>}
+              {fieldError('photos')}
+            </section>
 
-                <div className={styles.row}>
-                  <div className={styles.field}>
-                    <label className={styles.label} htmlFor="colour">Colour <span className={styles.req}>*</span></label>
-                    <input id="colour" name="colour" value={form.colour} onChange={update}
-                      className={styles.input} placeholder="e.g. Silver, White" maxLength={50} />
-                  </div>
-                  <div className={styles.field}>
-                    <label className={styles.label}>Condition <span className={styles.req}>*</span></label>
-                    <div className={styles.chipGroup}>
-                      {['excellent', 'good', 'fair', 'poor'].map(v => (
-                        <label key={v} className={`${styles.chip} ${form.condition === v ? styles.chipActive : ''}`}>
-                          <input type="radio" name="condition" value={v} checked={form.condition === v}
-                            onChange={update} className={styles.srOnly} />
-                          {v.charAt(0).toUpperCase() + v.slice(1)}
-                        </label>
-                      ))}
-                    </div>
-                  </div>
-                </div>
-
+            <section className={styles.section}>
+              <h2 className={styles.heading}>The car</h2>
+              <div className={styles.grid}>
                 <div className={styles.field}>
-                  <label className={styles.label}>What would you like to do? <span className={styles.req}>*</span></label>
-                  <div className={styles.chipGroup}>
-                    {[
-                      { value: 'sell', label: 'Sell it' },
-                      { value: 'trade_in', label: 'Trade in' },
-                      { value: 'either', label: 'Either' },
-                    ].map(o => (
-                      <label key={o.value} className={`${styles.chip} ${form.intent === o.value ? styles.chipActive : ''}`}>
-                        <input type="radio" name="intent" value={o.value} checked={form.intent === o.value}
-                          onChange={update} className={styles.srOnly} />
-                        {o.label}
-                      </label>
-                    ))}
-                  </div>
+                  <label className={styles.label} htmlFor="make">Make</label>
+                  <select id="make" name="make" value={form.make} onChange={update} className={styles.input} {...bad('make')}>
+                    <option value="">Choose</option>
+                    {MAKES.map(m => <option key={m} value={m}>{m}</option>)}
+                  </select>
+                  {fieldError('make')}
                 </div>
-
                 <div className={styles.field}>
-                  <label className={styles.label} htmlFor="known_issues">Known Issues <span className={styles.opt}>(optional)</span></label>
+                  <label className={styles.label} htmlFor="model">Model</label>
+                  <input id="model" name="model" value={form.model} onChange={update} className={styles.input} placeholder="Hilux" maxLength={100} {...bad('model')} />
+                  {fieldError('model')}
+                </div>
+                <div className={styles.field}>
+                  <label className={styles.label} htmlFor="year">Year</label>
+                  <select id="year" name="year" value={form.year} onChange={update} className={styles.input} {...bad('year')}>
+                    <option value="">Choose</option>
+                    {YEARS.map(y => <option key={y} value={y}>{y}</option>)}
+                  </select>
+                  {fieldError('year')}
+                </div>
+                <div className={styles.field}>
+                  <label className={styles.label} htmlFor="mileage_km">Mileage in km</label>
+                  <input id="mileage_km" name="mileage_km" inputMode="numeric" value={form.mileage_km}
+                    onChange={e => set('mileage_km', e.target.value.replace(/\D/g, ''))}
+                    className={styles.input} placeholder="85000" maxLength={7} {...bad('mileage_km')} />
+                  {fieldError('mileage_km')}
+                </div>
+                <div className={`${styles.field} ${styles.wide}`}>
+                  <label className={styles.label} htmlFor="colour">Colour</label>
+                  <input id="colour" name="colour" value={form.colour} onChange={update} className={styles.input} placeholder="Silver" maxLength={50} {...bad('colour')} />
+                  {fieldError('colour')}
+                </div>
+                {segmented('transmission', 'Gearbox', TRANSMISSIONS)}
+                {segmented('fuel_type', 'Fuel', FUELS)}
+                {segmented('condition', 'Condition', CONDITIONS, true)}
+                <div className={`${styles.field} ${styles.wide}`}>
+                  <label className={styles.label} htmlFor="known_issues">Anything wrong with it? (optional)</label>
                   <textarea id="known_issues" name="known_issues" value={form.known_issues} onChange={update}
-                    className={styles.textarea} placeholder="Any mechanical issues, accident history, body damage…"
-                    rows={3} maxLength={1000} />
+                    className={styles.textarea} placeholder="Faults, accident history, body damage" rows={3} maxLength={1000} />
                 </div>
+              </div>
+            </section>
 
-                {error && <p className={styles.error}>{error}</p>}
-                <div className={styles.actions}>
-                  <button type="submit" className={styles.nextBtn}>Next: Pricing & Notes →</button>
-                </div>
-              </form>
-            )}
+            <section className={styles.section}>
+              <h2 className={styles.heading}>Price</h2>
+              {segmented('intent', 'What would you like to do?', INTENTS)}
+              <div className={styles.field}>
+                <label className={styles.label} htmlFor="asking_price">Asking price in US dollars (optional)</label>
+                <input id="asking_price" name="asking_price" inputMode="numeric" value={form.asking_price}
+                  onChange={e => set('asking_price', e.target.value.replace(/\D/g, ''))}
+                  className={`${styles.input} ${styles.priceInput}`} placeholder="Leave blank and we'll suggest one" maxLength={8} />
+              </div>
+              <div className={styles.field}>
+                <label className={styles.label} htmlFor="additional_notes">Anything else? (optional)</label>
+                <textarea id="additional_notes" name="additional_notes" value={form.additional_notes} onChange={update}
+                  className={styles.textarea} placeholder="Service history, recent repairs, extras, reason for selling" rows={3} maxLength={1000} />
+              </div>
+            </section>
 
-            {/* ── STEP 2: Pricing & Notes ── */}
-            {step === 2 && (
-              <form onSubmit={next} noValidate>
-                <h2 className={styles.sectionTitle}>Pricing & Notes</h2>
-
+            <section className={styles.section}>
+              <h2 className={styles.heading}>How we reach you</h2>
+              <div className={styles.grid}>
                 <div className={styles.field}>
-                  <label className={styles.label} htmlFor="asking_price">
-                    Asking Price (USD) <span className={styles.opt}>(optional)</span>
-                  </label>
-                  <div className={styles.prefixWrap}>
-                    <span className={styles.prefix}>$</span>
-                    <input id="asking_price" name="asking_price" type="number" value={form.asking_price}
-                      onChange={update} className={`${styles.input} ${styles.inputPrefixed}`}
-                      placeholder="e.g. 12500" min={0} />
-                  </div>
-                  <p className={styles.hint}>Leave blank if you'd like us to suggest a market price.</p>
+                  <label className={styles.label} htmlFor="seller_name">Your name</label>
+                  <input id="seller_name" name="seller_name" value={form.seller_name} onChange={update} className={styles.input} autoComplete="name" maxLength={100} {...bad('seller_name')} />
+                  {fieldError('seller_name')}
                 </div>
-
                 <div className={styles.field}>
-                  <label className={styles.label} htmlFor="additional_notes">
-                    Additional Notes <span className={styles.opt}>(optional)</span>
-                  </label>
-                  <textarea id="additional_notes" name="additional_notes" value={form.additional_notes}
-                    onChange={update} className={styles.textarea}
-                    placeholder="Service history, recent repairs, extras included, reason for selling…"
-                    rows={5} maxLength={1000} />
-                  <p className={styles.charCount}>{form.additional_notes.length}/1000</p>
+                  <label className={styles.label} htmlFor="seller_city">City</label>
+                  <input id="seller_city" name="seller_city" value={form.seller_city} onChange={update} className={styles.input} placeholder="Harare" maxLength={100} {...bad('seller_city')} />
+                  {fieldError('seller_city')}
                 </div>
+                <div className={styles.field}>
+                  <label className={styles.label} htmlFor="seller_phone">Phone number</label>
+                  <input id="seller_phone" name="seller_phone" type="tel" value={form.seller_phone} onChange={update} className={styles.input} placeholder="+263 77 123 4567" autoComplete="tel" maxLength={20} {...bad('seller_phone')} />
+                  {fieldError('seller_phone')}
+                </div>
+                <div className={styles.field}>
+                  <label className={styles.label} htmlFor="seller_whatsapp">WhatsApp, if different</label>
+                  <input id="seller_whatsapp" name="seller_whatsapp" type="tel" value={form.seller_whatsapp} onChange={update} className={styles.input} maxLength={20} />
+                </div>
+              </div>
 
-                <div className={styles.summaryBox}>
-                  <h3 className={styles.summaryTitle}>Your car summary</h3>
-                  <div className={styles.summaryGrid}>
-                    <span className={styles.summaryKey}>Make / Model</span>
-                    <span className={styles.summaryVal}>{form.make} {form.model}</span>
-                    <span className={styles.summaryKey}>Year</span>
-                    <span className={styles.summaryVal}>{form.year}</span>
-                    <span className={styles.summaryKey}>Mileage</span>
-                    <span className={styles.summaryVal}>{Number(form.mileage_km).toLocaleString()} km</span>
-                    <span className={styles.summaryKey}>Transmission</span>
-                    <span className={styles.summaryVal}>{form.transmission}</span>
-                    <span className={styles.summaryKey}>Fuel</span>
-                    <span className={styles.summaryVal}>{form.fuel_type}</span>
-                    <span className={styles.summaryKey}>Condition</span>
-                    <span className={styles.summaryVal}>{form.condition}</span>
+              {sendError && <p className={styles.sendError} role="alert">{sendError}</p>}
+              {problem && <p className={styles.sendError} role="alert">{problem.message}</p>}
+              <button type="submit" className={styles.send} disabled={sending}>
+                {sending ? <TrickDots size="sm" label="Sending" /> : 'Send my car'}
+              </button>
+            </section>
+          </form>
+
+          <aside className={styles.preview} aria-label="Your listing so far">
+            <p className={styles.previewLabel}>Your listing so far</p>
+            <div className={styles.card}>
+              <div className={styles.cardPhoto}>
+                {cover ? <img src={cover.url} alt="" /> : <span>Add a front photo</span>}
+              </div>
+              <div className={styles.cardBody}>
+                <div>
+                  <div className={styles.cardTitle}>{title}</div>
+                  <div className={styles.cardPrice}>
+                    {form.asking_price ? `US$${Number(form.asking_price).toLocaleString('en-US')}` : 'Price on request'}
                   </div>
                 </div>
-
-                {error && <p className={styles.error}>{error}</p>}
-                <div className={styles.actions}>
-                  <button type="button" onClick={back} className={styles.backBtn}>← Back</button>
-                  <button type="submit" className={styles.nextBtn}>Next: Photos →</button>
+                <div className={styles.cardSpecs}>
+                  <span>{form.mileage_km ? `${Number(form.mileage_km).toLocaleString('en-US')} km` : 'Mileage'}</span>
+                  <span>{labelOf(TRANSMISSIONS, form.transmission) ?? 'Gearbox'}</span>
+                  <span>{labelOf(FUELS, form.fuel_type) ?? 'Fuel'}</span>
+                  <span>{form.condition ? `${labelOf(CONDITIONS, form.condition)} condition` : 'Condition'}</span>
                 </div>
-              </form>
-            )}
-
-            {/* ── STEP 3: Photos ── */}
-            {step === 3 && (
-              <form onSubmit={next} noValidate>
-                <h2 className={styles.sectionTitle}>Photos</h2>
-                <p className={styles.stepSub}>
-                  Add at least {MIN_IMAGES} clear photos — exterior (all sides), interior, and engine bay help us value your car accurately.
-                </p>
-
-                <div
-                  className={`${styles.dropzone} ${dragActive ? styles.dropzoneActive : ''}`}
-                  onDragOver={onDragOver}
-                  onDragLeave={onDragLeave}
-                  onDrop={onDrop}
-                  onClick={() => fileInputRef.current?.click()}
-                  role="button"
-                  tabIndex={0}
-                >
-                  <svg className={styles.dropzoneIcon} width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8">
-                    <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" />
-                    <polyline points="17 8 12 3 7 8" />
-                    <line x1="12" y1="3" x2="12" y2="15" />
-                  </svg>
-                  <p className={styles.dropzoneText}>
-                    Drag photos here or <span className={styles.dropzoneLink}>browse</span>
-                  </p>
-                  <p className={styles.dropzoneHint}>JPEG, PNG or WebP — max 5MB each</p>
-                  <input
-                    ref={fileInputRef}
-                    type="file"
-                    accept="image/jpeg,image/png,image/jpg,image/webp"
-                    multiple
-                    onChange={onFileInputChange}
-                    className={styles.srOnly}
-                  />
-                </div>
-
-                {imageError && <p className={styles.error}>{imageError}</p>}
-
-                {images.length > 0 && (
-                  <>
-                    <div className={styles.photoCountRow}>
-                      <span className={styles.photoCount}>
-                        {images.length} photo{images.length !== 1 ? 's' : ''} selected
-                      </span>
-                      <span className={images.length < MIN_IMAGES ? styles.photoCountWarn : styles.photoCountOk}>
-                        {images.length < MIN_IMAGES
-                          ? `${MIN_IMAGES - images.length} more required`
-                          : 'Ready ✓'}
-                      </span>
-                    </div>
-                    <div className={styles.thumbGrid}>
-                      {previews.map((src, i) => (
-                        <div key={i} className={styles.thumb}>
-                          <img src={src} alt={`Photo ${i + 1}`} className={styles.thumbImg} />
-                          <button
-                            type="button"
-                            className={styles.thumbRemove}
-                            onClick={() => removeImage(i)}
-                            aria-label="Remove photo"
-                          >
-                            ×
-                          </button>
-                          {i === 0 && <span className={styles.thumbBadge}>Cover</span>}
-                        </div>
-                      ))}
-                    </div>
-                  </>
-                )}
-
-                {error && <p className={styles.error}>{error}</p>}
-                <div className={styles.actions}>
-                  <button type="button" onClick={back} className={styles.backBtn}>← Back</button>
-                  <button type="submit" className={styles.nextBtn}>Next: Your Contact →</button>
-                </div>
-              </form>
-            )}
-
-            {/* ── STEP 4: Contact ── */}
-            {step === 4 && (
-              <form onSubmit={submit} noValidate>
-                <h2 className={styles.sectionTitle}>Your Contact Details</h2>
-                <p className={styles.stepSub}>We'll use these to reach you about your submission. Not displayed publicly.</p>
-
-                <div className={styles.row}>
-                  <div className={styles.field}>
-                    <label className={styles.label} htmlFor="seller_name">Full Name <span className={styles.req}>*</span></label>
-                    <input id="seller_name" name="seller_name" value={form.seller_name} onChange={update}
-                      className={styles.input} placeholder="Your full name" maxLength={100} />
-                  </div>
-                  <div className={styles.field}>
-                    <label className={styles.label} htmlFor="seller_city">City <span className={styles.req}>*</span></label>
-                    <input id="seller_city" name="seller_city" value={form.seller_city} onChange={update}
-                      className={styles.input} placeholder="e.g. Harare, Bulawayo" maxLength={100} />
-                  </div>
-                </div>
-
-                <div className={styles.row}>
-                  <div className={styles.field}>
-                    <label className={styles.label} htmlFor="seller_phone">Phone Number <span className={styles.req}>*</span></label>
-                    <input id="seller_phone" name="seller_phone" type="tel" value={form.seller_phone}
-                      onChange={update} className={styles.input} placeholder="+263 77 123 4567" maxLength={20} />
-                  </div>
-                  <div className={styles.field}>
-                    <label className={styles.label} htmlFor="seller_whatsapp">
-                      WhatsApp Number <span className={styles.opt}>(if different)</span>
-                    </label>
-                    <input id="seller_whatsapp" name="seller_whatsapp" type="tel" value={form.seller_whatsapp}
-                      onChange={update} className={styles.input} placeholder="Leave blank to use phone number" maxLength={20} />
-                  </div>
-                </div>
-
-                <p className={styles.hint}>📷 {images.length} photo{images.length !== 1 ? 's' : ''} attached</p>
-
-                <div className={styles.trustNote}>
-                  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
-                    <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/>
-                  </svg>
-                  Your details are only shared with our team — never posted publicly.
-                </div>
-
-                {error && <p className={styles.error}>{error}</p>}
-                <div className={styles.actions}>
-                  <button type="button" onClick={back} className={styles.backBtn}>← Back</button>
-                  <button type="submit" className={styles.nextBtn} disabled={loading}>
-                    {loading ? <TrickDots size="sm" label="Submitting" /> : 'Submit Listing ✓'}
-                  </button>
-                </div>
-              </form>
-            )}
-
-          </div>
-
-          {/* Bottom trust bar */}
-          <div className={styles.trustBar}>
-            <div className={styles.trustItem}>
-              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8">
-                <circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/>
-              </svg>
-              <span>Response within 24 hours</span>
+              </div>
             </div>
-            <div className={styles.trustItem}>
-              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8">
-                <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/>
-              </svg>
-              <span>Your info stays private</span>
-            </div>
-            <div className={styles.trustItem}>
-              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8">
-                <line x1="12" y1="1" x2="12" y2="23"/><path d="M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/>
-              </svg>
-              <span>Free to list — no fees</span>
-            </div>
-          </div>
-
+            <p className={styles.previewNote}>A preview of your car. Our team reviews it before anything goes live.</p>
+          </aside>
         </div>
       </main>
     </>
