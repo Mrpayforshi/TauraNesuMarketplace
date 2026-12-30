@@ -46,6 +46,7 @@ export interface Submission {
   seller_whatsapp: string;
   seller_city: string;
   additional_notes: string | null;
+  asking_price_usd: number | null;
   valuation_min_usd: number | null;
   valuation_max_usd: number | null;
   valuation_notes: string | null;
