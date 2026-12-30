@@ -56,7 +56,7 @@ export default function PortalRail({ area }: { area: 'admin' | 'dealer' }) {
       await fetch('/api/auth/logout', { method: 'POST' });
     } finally {
       clearAccessToken();
-      router.push('/login');
+      router.push(area === 'dealer' ? '/login?portal=dealer' : '/login');
     }
   }
 
@@ -77,6 +77,11 @@ export default function PortalRail({ area }: { area: 'admin' | 'dealer' }) {
         );
       })}
       <span className={styles.spacer} />
+      {area === 'dealer' && (
+        <Link href="/" className={styles.railLink} aria-label="View website" title="View website">
+          <Glyph name="home" />
+        </Link>
+      )}
       <button type="button" className={styles.railLink} onClick={logOut} aria-label="Log out" title="Log out">
         <Glyph name="out" />
       </button>
