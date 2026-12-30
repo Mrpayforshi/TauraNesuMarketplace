@@ -34,6 +34,10 @@ const DEALER_TABS: Tab[] = [
   { href: '/dealer/profile', label: 'Profile', icon: 'user' },
 ];
 
+const DEALER_MORE = [
+  { href: '/', label: 'View website' },
+];
+
 const PATHS: Record<string, string[]> = {
   grid: ['M3 3h7v7H3z', 'M14 3h7v7h-7z', 'M14 14h7v7h-7z', 'M3 14h7v7H3z'],
   chat: ['M21 11.5a8.4 8.4 0 0 1-12.4 7.4L3 21l2.1-5.6A8.4 8.4 0 1 1 21 11.5z'],
@@ -83,6 +87,7 @@ export default function PortalBars({ area }: { area: 'admin' | 'dealer' }) {
   const router = useRouter();
   const [open, setOpen] = useState(false);
   const tabs = area === 'admin' ? ADMIN_TABS : DEALER_TABS;
+  const more = area === 'admin' ? ADMIN_MORE : DEALER_MORE;
   const parent = parentOf(pathname);
 
   useEffect(() => setOpen(false), [pathname]);
@@ -92,7 +97,7 @@ export default function PortalBars({ area }: { area: 'admin' | 'dealer' }) {
       await fetch('/api/auth/logout', { method: 'POST' });
     } finally {
       clearAccessToken();
-      router.push('/login');
+      router.push(area === 'dealer' ? '/login?portal=dealer' : '/login');
     }
   }
 
@@ -102,7 +107,7 @@ export default function PortalBars({ area }: { area: 'admin' | 'dealer' }) {
     return pathname.startsWith(href);
   }
 
-  const moreActive = ADMIN_MORE.some(m => m.href !== '/' && pathname.startsWith(m.href));
+  const moreActive = more.some(m => m.href !== '/' && pathname.startsWith(m.href));
 
   return (
     <>
@@ -112,7 +117,9 @@ export default function PortalBars({ area }: { area: 'admin' | 'dealer' }) {
             <Glyph name="back" />
           </Link>
         ) : (
-          <img src="/brand/tauranesu-icon.svg" alt="TauraNesu" className={styles.logo} />
+          <Link href="/" aria-label="TauraNesu home">
+            <img src="/brand/tauranesu-icon.svg" alt="" className={styles.logo} />
+          </Link>
         )}
         <span className={styles.title}>{title(pathname)}</span>
       </header>
@@ -124,18 +131,16 @@ export default function PortalBars({ area }: { area: 'admin' | 'dealer' }) {
             {t.label}
           </Link>
         ))}
-        {area === 'admin' && (
-          <button type="button" className={styles.tab} onClick={() => setOpen(true)} aria-haspopup="dialog" aria-current={moreActive ? 'page' : undefined}>
-            <span className={styles.icon}><Glyph name="menu" /></span>
-            More
-          </button>
-        )}
+        <button type="button" className={styles.tab} onClick={() => setOpen(true)} aria-haspopup="dialog" aria-current={moreActive ? 'page' : undefined}>
+          <span className={styles.icon}><Glyph name="menu" /></span>
+          More
+        </button>
       </nav>
 
-      {area === 'admin' && open && (
+      {open && (
         <div className={styles.backdrop} onClick={() => setOpen(false)}>
           <div className={styles.sheet} role="dialog" aria-modal="true" aria-label="More" onClick={e => e.stopPropagation()}>
-            {ADMIN_MORE.map(m => (
+            {more.map(m => (
               <Link key={m.href} href={m.href} className={styles.row} onClick={() => setOpen(false)}>{m.label}</Link>
             ))}
             <button type="button" className={styles.row} onClick={logOut}>Log out</button>
