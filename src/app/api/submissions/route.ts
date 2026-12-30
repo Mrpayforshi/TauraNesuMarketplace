@@ -116,6 +116,12 @@ export async function POST(request: NextRequest) {
         ? body.additional_notes.trim().slice(0, 1000)
         : null
 
+    const price = Number(body.asking_price_usd)
+    const asking_price_usd =
+      body.asking_price_usd != null && Number.isFinite(price) && price > 0 && price <= 10_000_000
+        ? price
+        : null
+
     // ── Insert into Supabase ─────────────────────────────────────────────────
     //
     // This table has no SELECT policy for the anon/public role (only admins
@@ -158,6 +164,7 @@ export async function POST(request: NextRequest) {
         seller_whatsapp,
         seller_city,
         additional_notes,
+        asking_price_usd,
         status: 'pending',
       })
 
