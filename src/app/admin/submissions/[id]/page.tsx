@@ -207,6 +207,10 @@ export default function AdminSubmissionViewPage() {
             <h2 className={styles.sectionTitle}>Vehicle specs</h2>
             <div className={styles.specGrid}>
               <div className={styles.specItem}>
+                <span className={styles.specLabel}>Asking price</span>
+                <span className={styles.specValue}>{formatUsd(submission.asking_price_usd)}</span>
+              </div>
+              <div className={styles.specItem}>
                 <span className={styles.specLabel}>Mileage</span>
                 <span className={styles.specValue}>{submission.mileage_km.toLocaleString()} km</span>
               </div>
