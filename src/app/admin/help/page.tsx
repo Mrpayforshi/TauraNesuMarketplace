@@ -6,7 +6,8 @@ import { authFetch, clearAccessToken } from '@/lib/client-auth';
 import { normalizeZimPhone } from '@/lib/phone-auth';
 import { fmtWhen } from '@/lib/harare';
 import styles from '@/components/portal/portal.module.css';
-import TrickDots, { TrickDotsScreen } from '@/components/TrickDots';
+import { TrickDotsScreen } from '@/components/TrickDots';
+import ChatThread, { type ChatMessage } from '@/components/portal/ChatThread';
 
 interface Request {
   id: string;
@@ -14,8 +15,8 @@ interface Request {
   car: string | null;
   message: string;
   status: 'open' | 'solved';
-  reply: string | null;
   created_at: string;
+  messages: ChatMessage[];
   dealer: { name: string; phone: string | null; whatsapp: string | null } | null;
 }
 
@@ -35,19 +36,26 @@ export default function AdminHelpPage() {
     return json;
   }, [router]);
 
+  const load = useCallback(async () => {
+    const json = await call();
+    if (json) setRequests(json.requests ?? []);
+  }, [call]);
+
   useEffect(() => {
-    call()
-      .then(j => j && setRequests(j.requests ?? []))
+    load()
       .catch(e => setError(e.message))
       .finally(() => setLoading(false));
-  }, [call]);
+    // Pick up new dealer messages without a refresh
+    const timer = setInterval(() => { if (!document.hidden) load().catch(() => {}); }, 5000);
+    return () => clearInterval(timer);
+  }, [load]);
 
   async function save(id: string, patch: Patch) {
     setError('');
     try {
       const json = await call({ method: 'PATCH', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ id, ...patch }) });
       if (!json) return false;
-      setRequests(list => list.map(r => (r.id === id ? { ...r, ...json.saved } : r)));
+      await load();
       return true;
     } catch (e) {
       setError(e instanceof Error ? e.message : 'Your change was not saved.');
@@ -67,17 +75,7 @@ export default function AdminHelpPage() {
 }
 
 function Card({ r, save }: { r: Request; save: (id: string, patch: Patch) => Promise<boolean> }) {
-  const [reply, setReply] = useState(r.reply ?? '');
-  const [sending, setSending] = useState(false);
   const number = r.dealer?.whatsapp || r.dealer?.phone;
-  const sent = !!r.reply && reply.trim() === r.reply;
-
-  async function send() {
-    setSending(true);
-    await save(r.id, { reply });
-    setSending(false);
-  }
-
   return (
     <section className={styles.card}>
       <div className={styles.head}>
@@ -85,15 +83,13 @@ function Card({ r, save }: { r: Request; save: (id: string, patch: Patch) => Pro
         <span className={`${styles.pill} ${r.status === 'open' ? styles.amber : styles.green}`}>{r.status === 'open' ? 'Open' : 'Solved'}</span>
       </div>
       <p className={styles.muted}>{fmtWhen(r.created_at)}{r.car ? ` · ${r.car}` : ''}</p>
-      <p>{r.message}</p>
-      <label className={styles.label}>
-        Your reply (the dealer sees this)
-        <textarea className={styles.field} rows={3} maxLength={2000} value={reply} onChange={e => setReply(e.target.value)} />
-      </label>
+      <ChatThread
+        me="admin"
+        opening={{ body: r.message, created_at: r.created_at }}
+        messages={r.messages ?? []}
+        onSend={text => save(r.id, { reply: text })}
+      />
       <div className={styles.actions}>
-        <button className={styles.cta} onClick={send} disabled={sending || sent || (!reply.trim() && !r.reply)}>
-          {sending ? <TrickDots size="sm" label="Sending" /> : sent ? 'Reply sent ✓' : 'Send reply'}
-        </button>
         <button className={styles.ghost} onClick={() => save(r.id, { status: r.status === 'open' ? 'solved' : 'open' })}>
           {r.status === 'open' ? 'Mark solved' : 'Reopen'}
         </button>
