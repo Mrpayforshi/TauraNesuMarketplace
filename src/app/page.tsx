@@ -266,13 +266,11 @@ export default async function HomePage() {
                   <strong>Submit details</strong>
                   <span>Tell us about your car in a few steps.</span>
                 </div>
-                <div className={styles.sellArrow} aria-hidden="true"><IconArrowRight size={20} /></div>
                 <div className={styles.sellStep}>
                   <div className={styles.sellStepCircle}>2</div>
                   <strong>Get a valuation</strong>
                   <span>Receive an estimated value for your car.</span>
                 </div>
-                <div className={styles.sellArrow} aria-hidden="true"><IconArrowRight size={20} /></div>
                 <div className={styles.sellStep}>
                   <div className={styles.sellStepCircle}>3</div>
                   <strong>Dealers come to you</strong>
