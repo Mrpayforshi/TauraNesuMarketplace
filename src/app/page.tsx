@@ -1,10 +1,9 @@
- import Link from 'next/link';
+import Link from 'next/link';
 import { createServerClient, createAdminClient } from '@/lib/supabase';
 import Navbar from '@/components/Navbar';
 import HeroSearch from '@/components/HeroSearch';
 import HelpCard from '@/components/HelpCard';
 import FaqSection from '@/components/FaqSection';
-import CompareShowcase from '@/components/CompareShowcase';
 import ManufacturerGrid from '@/components/ManufacturerGrid';
 import PathsStrip from '@/components/PathsStrip';
 import { getCompareData } from '@/lib/catalogue';
@@ -180,9 +179,6 @@ export default async function HomePage() {
             </div>
           </div>
         </div>
-
-        {/* ── WHY COMPARE ── */}
-        <CompareShowcase models={compare.models} />
 
         {/* ── BROWSE BY BUDGET ── */}
         <section className={styles.budgetSection}>
@@ -364,6 +360,7 @@ export default async function HomePage() {
                 <Link href="/#how-it-works" className={styles.footerLink}>How It Works</Link>
                 <Link href="/#faq" className={styles.footerLink}>FAQ</Link>
                 <Link href="/sell" className={styles.footerLink}>Sell Your Car</Link>
+                <Link href="/compare" className={styles.footerLink}>Why Compare</Link>
                 <Link href="/contact" className={styles.footerLink}>Contact</Link>
                 <Link href="/login" className={styles.footerLink}>Sign In</Link>
               </div>
