@@ -6,7 +6,7 @@ import { authFetch, clearAccessToken } from '@/lib/client-auth';
 import { normalizeZimPhone } from '@/lib/phone-auth';
 import { fmtWhen } from '@/lib/harare';
 import styles from '@/components/portal/portal.module.css';
-import { TrickDotsScreen } from '@/components/TrickDots';
+import TrickDots, { TrickDotsScreen } from '@/components/TrickDots';
 
 interface Request {
   id: string;
@@ -18,6 +18,8 @@ interface Request {
   created_at: string;
   dealer: { name: string; phone: string | null; whatsapp: string | null } | null;
 }
+
+type Patch = { reply?: string; status?: 'open' | 'solved' };
 
 export default function AdminHelpPage() {
   const router = useRouter();
@@ -40,13 +42,16 @@ export default function AdminHelpPage() {
       .finally(() => setLoading(false));
   }, [call]);
 
-  async function save(id: string, patch: { reply?: string; status?: 'open' | 'solved' }) {
+  async function save(id: string, patch: Patch) {
     setError('');
     try {
       const json = await call({ method: 'PATCH', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ id, ...patch }) });
-      if (json) setRequests(list => list.map(r => (r.id === id ? { ...r, ...json.saved } : r)));
+      if (!json) return false;
+      setRequests(list => list.map(r => (r.id === id ? { ...r, ...json.saved } : r)));
+      return true;
     } catch (e) {
       setError(e instanceof Error ? e.message : 'Your change was not saved.');
+      return false;
     }
   }
 
@@ -61,9 +66,18 @@ export default function AdminHelpPage() {
   );
 }
 
-function Card({ r, save }: { r: Request; save: (id: string, patch: { reply?: string; status?: 'open' | 'solved' }) => void }) {
+function Card({ r, save }: { r: Request; save: (id: string, patch: Patch) => Promise<boolean> }) {
   const [reply, setReply] = useState(r.reply ?? '');
+  const [sending, setSending] = useState(false);
   const number = r.dealer?.whatsapp || r.dealer?.phone;
+  const sent = !!r.reply && reply.trim() === r.reply;
+
+  async function send() {
+    setSending(true);
+    await save(r.id, { reply });
+    setSending(false);
+  }
+
   return (
     <section className={styles.card}>
       <div className={styles.head}>
@@ -77,7 +91,9 @@ function Card({ r, save }: { r: Request; save: (id: string, patch: { reply?: str
         <textarea className={styles.field} rows={3} maxLength={2000} value={reply} onChange={e => setReply(e.target.value)} />
       </label>
       <div className={styles.actions}>
-        <button className={styles.cta} onClick={() => save(r.id, { reply })}>Send reply</button>
+        <button className={styles.cta} onClick={send} disabled={sending || sent || (!reply.trim() && !r.reply)}>
+          {sending ? <TrickDots size="sm" label="Sending" /> : sent ? 'Reply sent ✓' : 'Send reply'}
+        </button>
         <button className={styles.ghost} onClick={() => save(r.id, { status: r.status === 'open' ? 'solved' : 'open' })}>
           {r.status === 'open' ? 'Mark solved' : 'Reopen'}
         </button>
