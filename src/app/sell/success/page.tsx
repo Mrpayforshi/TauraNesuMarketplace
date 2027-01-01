@@ -22,22 +22,12 @@ export default function SellSuccessPage() {
           width: '100%',
           textAlign: 'center',
         }}>
-          <div style={{
-            width: 64, height: 64, borderRadius: '50%',
-            background: 'rgba(5,150,105,0.15)',
-            border: '2px solid var(--green)',
-            display: 'flex', alignItems: 'center', justifyContent: 'center',
-            margin: '0 auto 24px',
-          }}>
-            <svg width="28" height="28" viewBox="0 0 24 24" fill="none"
-              stroke="var(--green)" strokeWidth="2.5">
-              <polyline points="20 6 9 17 4 12" />
-            </svg>
-          </div>
+          <img src="/images/sell-car.png" alt="" aria-hidden="true"
+            style={{ width: 170, maxWidth: '100%', display: 'block', margin: '0 auto 20px' }} />
           <h1 style={{
-            fontFamily: "'Syne', sans-serif", fontSize: '1.75rem',
+            fontSize: '1.75rem',
             fontWeight: 800, color: '#fff', marginBottom: 12,
-          }}>Submission Received!</h1>
+          }}>Submission received</h1>
           <p style={{ color: 'rgba(255,255,255,0.5)', lineHeight: 1.7, marginBottom: 32 }}>
             Thanks for submitting your car. Our team will review the details and
             get back to you within 24 hours.
