@@ -9,7 +9,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   const { data } = await createServerClient()
     .from('listings').select('slug, published_at, created_at').eq('status', 'active');
 
-  const pages = ['', '/listings', '/sell', '/contact', '/privacy', '/terms'].map(path => ({
+  const pages = ['', '/listings', '/sell', '/compare', '/contact', '/privacy', '/terms'].map(path => ({
     url: `${base}${path}`,
   }));
   const listings = (data ?? []).map(l => ({
