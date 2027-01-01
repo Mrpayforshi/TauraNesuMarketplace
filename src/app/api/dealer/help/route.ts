@@ -17,7 +17,7 @@ export async function GET(request: NextRequest) {
 
   const [requestsRes, settingsRes] = await Promise.all([
     db.from('support_requests')
-      .select('id, topic, message, status, reply')
+      .select('id, topic, message, status, created_at, messages:support_messages ( id, sender, body, created_at )')
       .eq('dealer_id', dealer.id)
       .order('created_at', { ascending: false })
       .limit(10),
@@ -36,7 +36,7 @@ export async function GET(request: NextRequest) {
   });
 }
 
-/** Body: { topic, car?, message } */
+/** Body: { request_id, message } to reply in a chat, or { topic, car?, message } to start one. */
 export async function POST(request: NextRequest) {
   const dealer = await getDealerFromRequest(request);
   if (!dealer) return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
@@ -48,14 +48,30 @@ export async function POST(request: NextRequest) {
     return NextResponse.json({ error: 'Invalid JSON' }, { status: 400 });
   }
 
+  const message = typeof body.message === 'string' ? body.message.trim().slice(0, 2000) : '';
+  if (!message) return NextResponse.json({ error: 'Write a message first' }, { status: 400 });
+  const db = createAdminClient();
+  const failed = () => NextResponse.json({ error: 'Could not send. Please try again.' }, { status: 500 });
+
+  if (typeof body.request_id === 'string') {
+    const { data: own } = await db.from('support_requests')
+      .select('id').eq('id', body.request_id).eq('dealer_id', dealer.id).maybeSingle();
+    if (!own) return NextResponse.json({ error: 'Chat not found' }, { status: 404 });
+
+    const { error } = await db.from('support_messages')
+      .insert({ request_id: own.id, sender: 'dealer', body: message });
+    if (error) return failed();
+    // A new message from the dealer puts the chat back in the open pile
+    await db.from('support_requests')
+      .update({ status: 'open', updated_at: new Date().toISOString() }).eq('id', own.id);
+    return NextResponse.json({ id: own.id }, { status: 201 });
+  }
+
   const topic = typeof body.topic === 'string' && TOPICS.includes(body.topic) ? body.topic : 'Something else';
   const car = typeof body.car === 'string' ? body.car.trim().slice(0, 120) : '';
-  const message = typeof body.message === 'string' ? body.message.trim().slice(0, 2000) : '';
-  if (!message) return NextResponse.json({ error: 'Tell us what happened' }, { status: 400 });
-
-  const { error } = await createAdminClient()
-    .from('support_requests')
-    .insert({ dealer_id: dealer.id, topic, car: car || null, message });
-  if (error) return NextResponse.json({ error: 'Could not send. Please try again.' }, { status: 500 });
-  return NextResponse.json({ saved: true }, { status: 201 });
+  const { data, error } = await db.from('support_requests')
+    .insert({ dealer_id: dealer.id, topic, car: car || null, message })
+    .select('id').single();
+  if (error || !data) return failed();
+  return NextResponse.json({ id: data.id }, { status: 201 });
 }
