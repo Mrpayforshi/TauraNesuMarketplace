@@ -1,0 +1,11 @@
+.thread { display: flex; flex-direction: column; gap: 10px; min-width: 0; }
+.list { display: flex; flex-direction: column; gap: 8px; max-height: 320px; overflow-y: auto; overscroll-behavior: contain; }
+.bubble { max-width: 82%; padding: 9px 13px; border-radius: 16px; font-size: 0.87rem; }
+.mine { align-self: flex-end; background: var(--blue); color: #111; border-bottom-right-radius: 4px; }
+.theirs { align-self: flex-start; background: #1f1f23; color: #f4f4f5; border-bottom-left-radius: 4px; }
+.body { margin: 0; white-space: pre-wrap; overflow-wrap: anywhere; }
+.time { display: block; margin-top: 3px; font-size: 0.68rem; opacity: 0.65; }
+.compose { display: flex; align-items: flex-end; gap: 8px; }
+.input { flex: 1; min-width: 0; box-sizing: border-box; min-height: 44px; max-height: 120px; resize: vertical; padding: 10px 14px; background: #19191c; border: 1px solid #2a2a2e; border-radius: 22px; color: #f4f4f5; font: inherit; font-size: 16px; }
+.send { min-height: 44px; min-width: 70px; display: inline-flex; align-items: center; justify-content: center; padding: 0 16px; border: 0; border-radius: 22px; background: var(--blue); color: #111; font: inherit; font-size: 0.85rem; font-weight: 700; cursor: pointer; }
+.send:disabled { opacity: 0.5; cursor: default; }
