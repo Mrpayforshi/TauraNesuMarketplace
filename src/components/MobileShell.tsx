@@ -34,6 +34,7 @@ function screenTitle(p: string): string {
   if (p.startsWith('/forgot-password')) return 'Forgot password';
   if (p.startsWith('/reset-password')) return 'New password';
   if (p.startsWith('/contact')) return 'Contact';
+  if (p.startsWith('/compare')) return 'Why compare';
   if (p.startsWith('/terms')) return 'Terms of Use';
   if (p.startsWith('/privacy')) return 'Privacy Policy';
   return 'TauraNesu';
@@ -402,6 +403,13 @@ export default function MobileShell({ children }: { children: React.ReactNode })
             <Link href="/login?portal=dealer" className={styles.row} onClick={() => setMoreOpen(false)}>
               <span className={styles.rowIcon}><SolidGlyph d={S.store} size={20} /></span>
               Dealer portal
+              <span className={styles.rowChevron}><Glyph paths={G.chevron} size={18} /></span>
+            </Link>
+          </li>
+          <li>
+            <Link href="/compare" className={styles.row} onClick={() => setMoreOpen(false)}>
+              <span className={styles.rowIcon}><SolidGlyph d={S.doc} size={20} /></span>
+              Why compare
               <span className={styles.rowChevron}><Glyph paths={G.chevron} size={18} /></span>
             </Link>
           </li>
